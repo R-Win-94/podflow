@@ -6,6 +6,7 @@ import 'discover_screen.dart';
 import 'episode_detail_screen.dart';
 import 'settings_screen.dart';
 import 'subscriptions_screen.dart';
+import '../widgets/now_playing_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   final PodFlowController controller;
@@ -35,6 +36,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _moveToSurprise(String id) async {
     await widget.controller.moveEpisodeToSurprise(id);
+  }
+
+  Future<void> _togglePlayback(
+    BuildContext context,
+    EpisodeItem episode,
+    Iterable<EpisodeItem> queue,
+  ) async {
+    try {
+      await widget.controller.toggleEpisodePlayback(episode, queue: queue);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
   }
 
   void _openEpisodeDetail(BuildContext context, EpisodeItem ep) {
@@ -84,6 +100,8 @@ class _HomeScreenState extends State<HomeScreen> {
         final savedList = _filteredByBucket(EpisodeBucket.favorites, newestFirst);
         final surpriseList =
             _filteredByBucket(EpisodeBucket.surprise, newestFirst);
+        final inProgressList = widget.controller.inProgressEpisodes;
+        final downloadedList = widget.controller.downloadedEpisodes;
 
         return Scaffold(
           appBar: AppBar(
@@ -136,6 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+          bottomNavigationBar: NowPlayingBar(controller: widget.controller),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -179,6 +198,42 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
               _SectionHeader(
+                title: 'Weiterhören',
+                count: inProgressList.length,
+              ),
+              if (inProgressList.isEmpty)
+                _EmptyHint(text: 'Keine teilweise gehörten Episoden.')
+              else
+                ...inProgressList.map(
+                  (ep) => EpisodeTile(
+                    episode: ep,
+                    controller: widget.controller,
+                    onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, inProgressList),
+                    onToggleFavorite: () => _toggleFavorite(ep.id),
+                    onMoveToSurprise: () => _moveToSurprise(ep.id),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              _SectionHeader(
+                title: 'Offline-Downloads',
+                count: downloadedList.length,
+              ),
+              if (downloadedList.isEmpty)
+                _EmptyHint(text: 'Noch keine Episoden heruntergeladen.')
+              else
+                ...downloadedList.map(
+                  (ep) => EpisodeTile(
+                    episode: ep,
+                    controller: widget.controller,
+                    onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, downloadedList),
+                    onToggleFavorite: () => _toggleFavorite(ep.id),
+                    onMoveToSurprise: () => _moveToSurprise(ep.id),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              _SectionHeader(
                 title: strings.newFromFavoriteShows,
                 count: favShowsNewList.length,
               ),
@@ -194,6 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     episode: ep,
                     controller: widget.controller,
                     onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, favShowsNewList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
                     onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),
@@ -212,6 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     episode: ep,
                     controller: widget.controller,
                     onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, newList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
                     onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),
@@ -228,6 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     episode: ep,
                     controller: widget.controller,
                     onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, savedList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
                     onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),
@@ -247,6 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     episode: ep,
                     controller: widget.controller,
                     onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, surpriseList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
                     onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),

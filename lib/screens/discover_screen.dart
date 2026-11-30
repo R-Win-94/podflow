@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/podcast_feed.dart';
 import '../services/podcast_search_service.dart';
 import '../state/podflow_controller.dart';
+import '../widgets/now_playing_bar.dart';
 
 class DiscoverScreen extends StatefulWidget {
   final PodFlowController controller;
@@ -149,6 +150,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           appBar: AppBar(
             title: Text(strings.discover),
           ),
+          bottomNavigationBar: NowPlayingBar(controller: widget.controller),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [

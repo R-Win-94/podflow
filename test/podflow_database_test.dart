@@ -45,6 +45,7 @@ void main() {
       positionSeconds: 417,
       durationSeconds: 1800,
       isCompleted: false,
+      downloadPath: 'local/path/episode-1.mp3',
     );
     const completedEpisode = EpisodeItem(
       id: 'episode-2',
@@ -68,6 +69,28 @@ void main() {
         updatedAtEpochMs: 2,
       ),
     );
+    await database.upsertEpisodesPreservingUserState([
+      const EpisodeItem(
+        id: 'refreshed-episode-1',
+        feedId: 'feed-1',
+        podcastName: 'Podcast aktualisiert',
+        title: 'Episode',
+        durationLabel: '31 Min.',
+        releaseCycleHint: 'wöchentlich',
+        bucket: EpisodeBucket.newEpisodes,
+        audioUrl: 'https://example.com/episode-1-new.mp3',
+      ),
+      const EpisodeItem(
+        id: 'refreshed-episode-2',
+        feedId: 'feed-1',
+        podcastName: 'Podcast aktualisiert',
+        title: 'Completed episode',
+        durationLabel: '21 Min.',
+        releaseCycleHint: 'wöchentlich',
+        bucket: EpisodeBucket.newEpisodes,
+        audioUrl: 'https://example.com/episode-2-new.mp3',
+      ),
+    ]);
 
     final episodes = await database.getAllEpisodes();
     expect(episodes, hasLength(2));
@@ -76,6 +99,9 @@ void main() {
     expect(inProgress.positionSeconds, 417);
     expect(inProgress.isCompleted, isFalse);
     expect(inProgress.bucket, EpisodeBucket.favorites);
+    expect(inProgress.downloadPath, 'local/path/episode-1.mp3');
+    expect(inProgress.podcastName, 'Podcast aktualisiert');
+    expect(inProgress.durationLabel, '31 Min.');
 
     final completed =
         episodes.singleWhere((item) => item.id == completedEpisode.id);

@@ -17,6 +17,9 @@ dependencies:
   audio_session: ^0.1.21
   rss_dart: ^1.0.12
   sqflite_common_ffi: ^2.3.3
+  audio_service: 0.18.19
+  just_audio_background: 0.0.1-beta.17
+  just_audio_windows: 0.2.4
 
 dev_dependencies:
   flutter_test:

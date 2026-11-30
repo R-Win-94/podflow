@@ -1,9 +1,21 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'screens/home_screen.dart';
 import 'state/podflow_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'app.podflow.audio',
+      androidNotificationChannelName: 'PodFlow Wiedergabe',
+      androidNotificationOngoing: true,
+    );
+  }
   final controller = PodFlowController();
   await controller.init();
   runApp(PodFlowApp(controller: controller));

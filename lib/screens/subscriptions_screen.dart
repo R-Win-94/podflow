@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
+import '../widgets/now_playing_bar.dart';
 import 'discover_screen.dart';
 import 'podcast_detail_screen.dart';
 
@@ -87,6 +88,7 @@ class SubscriptionsScreen extends StatelessWidget {
               ),
             ],
           ),
+          bottomNavigationBar: NowPlayingBar(controller: controller),
           body: feeds.isEmpty
               ? Center(
                   child: Padding(

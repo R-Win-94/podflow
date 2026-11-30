@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/app_settings.dart';
 import '../state/podflow_controller.dart';
+import '../widgets/now_playing_bar.dart';
 
 class SettingsScreen extends StatefulWidget {
   final PodFlowController controller;
@@ -123,6 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           appBar: AppBar(
             title: Text(strings.settings),
           ),
+          bottomNavigationBar: NowPlayingBar(controller: widget.controller),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/episode_item.dart';
 import '../state/podflow_controller.dart';
+import '../widgets/now_playing_bar.dart';
 
 class EpisodeDetailScreen extends StatelessWidget {
   final PodFlowController controller;
@@ -95,6 +96,7 @@ class EpisodeDetailScreen extends StatelessWidget {
               ),
             ],
           ),
+          bottomNavigationBar: NowPlayingBar(controller: controller),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -155,6 +157,105 @@ class EpisodeDetailScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: controller.canPlayEpisode(episode)
+                            ? () async {
+                                try {
+                                  final queue = matchingFeed.isEmpty
+                                      ? controller.episodes
+                                      : controller.episodesForFeed(
+                                          matchingFeed.first,
+                                        );
+                                  await controller.toggleEpisodePlayback(
+                                    episode,
+                                    queue: queue,
+                                  );
+                                } catch (error) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(error.toString())),
+                                  );
+                                }
+                              }
+                            : null,
+                        icon: Icon(
+                          controller.currentEpisode?.id == episode.id &&
+                                  controller.isPlaying
+                              ? Icons.pause
+                              : Icons.play_arrow,
+                        ),
+                        label: Text(
+                          controller.currentEpisode?.id == episode.id &&
+                                  controller.isPlaying
+                              ? 'Pause'
+                              : 'Abspielen',
+                        ),
+                      ),
+                      if (episode.downloadPath == null)
+                        OutlinedButton.icon(
+                          onPressed: episode.audioUrl?.trim().isNotEmpty !=
+                                      true ||
+                                  controller.downloadProgressFor(episode.id) !=
+                                      null
+                              ? null
+                              : () async {
+                                  try {
+                                    await controller.downloadEpisode(episode);
+                                  } catch (error) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error.toString()),
+                                      ),
+                                    );
+                                  }
+                                },
+                          icon:
+                              controller.downloadProgressFor(episode.id) == null
+                                  ? const Icon(Icons.download)
+                                  : SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        value: controller
+                                            .downloadProgressFor(episode.id),
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                          label: Text(
+                            controller.downloadProgressFor(episode.id) == null
+                                ? 'Herunterladen'
+                                : 'Wird geladen',
+                          ),
+                        )
+                      else
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            try {
+                              await controller.removeEpisodeDownload(episode);
+                            } catch (error) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(error.toString())),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Offline entfernen'),
+                        ),
                     ],
                   ),
                 ),

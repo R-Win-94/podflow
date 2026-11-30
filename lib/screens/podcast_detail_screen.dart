@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
+import '../widgets/now_playing_bar.dart';
 import 'episode_detail_screen.dart';
 
 class PodcastDetailScreen extends StatefulWidget {
@@ -75,6 +76,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
               ),
             ],
           ),
+          bottomNavigationBar: NowPlayingBar(controller: widget.controller),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -259,7 +261,38 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             '${(ep.progressFraction * 100).round()}%',
                         ].join(' · '),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip:
+                                widget.controller.currentEpisode?.id == ep.id &&
+                                        widget.controller.isPlaying
+                                    ? 'Pause'
+                                    : 'Abspielen',
+                            icon: Icon(
+                              widget.controller.currentEpisode?.id == ep.id &&
+                                      widget.controller.isPlaying
+                                  ? Icons.pause
+                                  : Icons.play_arrow,
+                            ),
+                            onPressed: () async {
+                              try {
+                                await widget.controller.toggleEpisodePlayback(
+                                  ep,
+                                  queue: allEpisodes,
+                                );
+                              } catch (error) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(error.toString())),
+                                );
+                              }
+                            },
+                          ),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(

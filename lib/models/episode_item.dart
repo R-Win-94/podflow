@@ -20,6 +20,7 @@ class EpisodeItem {
   final int positionSeconds;
   final int durationSeconds;
   final bool isCompleted;
+  final String? downloadPath;
 
   const EpisodeItem({
     required this.id,
@@ -37,6 +38,7 @@ class EpisodeItem {
     this.positionSeconds = 0,
     this.durationSeconds = 0,
     this.isCompleted = false,
+    this.downloadPath,
   });
 
   double get progressFraction {
@@ -61,6 +63,8 @@ class EpisodeItem {
     int? positionSeconds,
     int? durationSeconds,
     bool? isCompleted,
+    String? downloadPath,
+    bool clearDownloadPath = false,
   }) {
     return EpisodeItem(
       id: id,
@@ -78,6 +82,8 @@ class EpisodeItem {
       positionSeconds: positionSeconds ?? this.positionSeconds,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       isCompleted: isCompleted ?? this.isCompleted,
+      downloadPath:
+          clearDownloadPath ? null : (downloadPath ?? this.downloadPath),
     );
   }
 
@@ -98,6 +104,7 @@ class EpisodeItem {
       'position_seconds': positionSeconds,
       'duration_seconds': durationSeconds,
       'is_completed': isCompleted ? 1 : 0,
+      'download_path': downloadPath,
     };
   }
 
@@ -125,6 +132,7 @@ class EpisodeItem {
       positionSeconds: (map['position_seconds'] as int?) ?? 0,
       durationSeconds: (map['duration_seconds'] as int?) ?? 0,
       isCompleted: ((map['is_completed'] as int?) ?? 0) == 1,
+      downloadPath: map['download_path'] as String?,
     );
   }
 }

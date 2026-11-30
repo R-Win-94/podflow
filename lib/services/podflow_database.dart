@@ -8,7 +8,7 @@ import '../models/podcast_feed.dart';
 
 class PodFlowDatabase {
   static const String dbFileName = 'podflow.db';
-  static const int dbVersion = 2;
+  static const int dbVersion = 3;
 
   final String? _databasePath;
 
@@ -79,6 +79,7 @@ class PodFlowDatabase {
             position_seconds INTEGER NOT NULL DEFAULT 0,
             duration_seconds INTEGER NOT NULL DEFAULT 0,
             is_completed INTEGER NOT NULL DEFAULT 0,
+            download_path TEXT,
             FOREIGN KEY (feed_id) REFERENCES feeds (id) ON DELETE CASCADE
           );
         ''');
@@ -106,6 +107,10 @@ class PodFlowDatabase {
           await db.execute(
             'ALTER TABLE episodes ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 0;',
           );
+        }
+        if (oldVersion < 3) {
+          await db
+              .execute('ALTER TABLE episodes ADD COLUMN download_path TEXT;');
         }
       },
     );
@@ -379,6 +384,19 @@ class PodFlowDatabase {
     );
     debugPrint(
       '[PodFlowDB] updateEpisodeProgress: id=$episodeId, pos=$positionSeconds, dur=$durationSeconds, completed=$isCompleted, rowsUpdated=$updated',
+    );
+  }
+
+  Future<void> updateEpisodeDownloadPath({
+    required String episodeId,
+    required String? downloadPath,
+  }) async {
+    final db = await database;
+    await db.update(
+      'episodes',
+      {'download_path': downloadPath},
+      where: 'id = ?',
+      whereArgs: [episodeId],
     );
   }
 

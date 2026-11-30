@@ -22,6 +22,7 @@ class PodFlowSettings {
   final Map<String, int> episodeLimitsByPodcast;
   final bool sortNewestFirst;
   final List<String> favoriteFeedIds;
+  final double playbackSpeed;
 
   const PodFlowSettings({
     this.language = 'Deutsch',
@@ -34,6 +35,7 @@ class PodFlowSettings {
     this.episodeLimitsByPodcast = const {},
     this.sortNewestFirst = true,
     this.favoriteFeedIds = const [],
+    this.playbackSpeed = 1.0,
   });
 
   static String defaultRegionForLanguage(String language) {
@@ -63,6 +65,7 @@ class PodFlowSettings {
     Map<String, int>? episodeLimitsByPodcast,
     bool? sortNewestFirst,
     List<String>? favoriteFeedIds,
+    double? playbackSpeed,
   }) {
     return PodFlowSettings(
       language: language ?? this.language,
@@ -78,6 +81,7 @@ class PodFlowSettings {
           episodeLimitsByPodcast ?? this.episodeLimitsByPodcast,
       sortNewestFirst: sortNewestFirst ?? this.sortNewestFirst,
       favoriteFeedIds: favoriteFeedIds ?? this.favoriteFeedIds,
+      playbackSpeed: playbackSpeed ?? this.playbackSpeed,
     );
   }
 
@@ -93,6 +97,7 @@ class PodFlowSettings {
       'episodeLimitsByPodcast': episodeLimitsByPodcast,
       'sortNewestFirst': sortNewestFirst,
       'favoriteFeedIds': favoriteFeedIds,
+      'playbackSpeed': playbackSpeed,
     };
   }
 
@@ -154,6 +159,12 @@ class PodFlowSettings {
 
     final parsedSortNewestFirst =
         json['sortNewestFirst'] is bool ? json['sortNewestFirst'] as bool : true;
+    final rawPlaybackSpeed = json['playbackSpeed'];
+    final parsedPlaybackSpeed = rawPlaybackSpeed is num &&
+            rawPlaybackSpeed >= 0.5 &&
+            rawPlaybackSpeed <= 3.0
+        ? rawPlaybackSpeed.toDouble()
+        : 1.0;
 
     final rawFavFeeds = json['favoriteFeedIds'];
     final parsedFavFeeds = <String>[];
@@ -184,6 +195,7 @@ class PodFlowSettings {
       episodeLimitsByPodcast: parsedLimits,
       sortNewestFirst: parsedSortNewestFirst,
       favoriteFeedIds: parsedFavFeeds,
+      playbackSpeed: parsedPlaybackSpeed,
     );
   }
 }

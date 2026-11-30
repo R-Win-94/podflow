@@ -6,6 +6,7 @@ class EpisodeTile extends StatelessWidget {
   final EpisodeItem episode;
   final PodFlowController controller;
   final VoidCallback? onTap;
+  final VoidCallback? onPlay;
   final VoidCallback onToggleFavorite;
   final VoidCallback onMoveToSurprise;
 
@@ -14,6 +15,7 @@ class EpisodeTile extends StatelessWidget {
     required this.episode,
     required this.controller,
     this.onTap,
+    this.onPlay,
     required this.onToggleFavorite,
     required this.onMoveToSurprise,
   });
@@ -45,6 +47,20 @@ class EpisodeTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (onPlay != null)
+              IconButton(
+                tooltip: controller.currentEpisode?.id == episode.id &&
+                        controller.isPlaying
+                    ? 'Pause'
+                    : 'Abspielen',
+                icon: Icon(
+                  controller.currentEpisode?.id == episode.id &&
+                          controller.isPlaying
+                      ? Icons.pause
+                      : Icons.play_arrow,
+                ),
+                onPressed: controller.canPlayEpisode(episode) ? onPlay : null,
+              ),
             IconButton(
               tooltip: strings.savedEpisodes,
               icon: Icon(

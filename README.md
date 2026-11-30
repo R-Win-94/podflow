@@ -1,50 +1,60 @@
 # PodFlow
 
-A calm, privacy-focused cross-platform podcast player built with **Flutter**, **SQLite (`sqflite_common_ffi`)**, and **`rss_dart`**.
+> [!NOTE]
+> **PodFlow ist vibecoded:** Die App wurde im iterativen Dialog und mit KI-Unterstützung – unter anderem GitHub Copilot – entwickelt, getestet und geformt. Sie wächst Schritt für Schritt; die Roadmap beschreibt ausdrücklich noch offene Arbeit.
 
----
+Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatus bleiben lokal auf deinem Gerät; für Feed-Abruf, Suche und Streaming braucht PodFlow eine Internetverbindung.
 
-## ✨ Features & Concept
+## Was die App gerade schon kann
 
-- **Calm, Distraction-Free Listening:** Focused playback and clean feed organization tailored for everyday listening.
-- **Privacy-First Local Storage:** Feeds, episodes, playback positions, favorites and user settings are stored locally on the device without cloud lock-in.
-- **Local Network Data Sync** for multidevice scenarios
-- Optional Third Party Account Support: Youtube integration, storage providers for sync
-- Podcast search using large public databases
-- **Episode Buckets & Organization:** Structured episode management across buckets (`newEpisodes`, `favorites`) as well as per-podcast episode limits and sorting options.
-- **Localization & Personalization:** Configurable language, formality style, theme mode, seed color, and listener profile.
+- **Feeds verwalten:** Podcasts per RSS- oder Atom-URL hinzufügen, abonnieren, aktualisieren, favorisieren und wieder entfernen.
+- **Podcasts entdecken:** Über die Apple-iTunes-Suche nach Podcasts suchen und Suchtreffer abonnieren.
+- **Folgen organisieren:** Neue, gespeicherte, teilweise gehörte und heruntergeladene Folgen anzeigen. Folgen lassen sich favorisieren oder in eine manuelle Überraschungsliste verschieben.
+- **Lokale Speicherung:** Feeds, Folgen, Einstellungen, Favoriten, Wiedergabefortschritt und Downloads werden lokal gespeichert. Beim Feed-Refresh bleiben der persönliche Status (`is_favorite`, Fortschritt, `is_completed` und Bucket) sowie vorhandene Downloadpfade erhalten.
+- **Audio abspielen:** Folgen streamen oder Downloads abspielen, Wiedergabe pausieren und fortsetzen, in einer Queue weiterschalten, springen und die Wiedergabegeschwindigkeit ändern. Der Fortschritt wird gespeichert; ein Sleep-Timer ist ebenfalls vorhanden.
+- **Offline hören:** Einzelne Folgen herunterladen und Downloads später wieder entfernen.
+- **Hintergrundwiedergabe:** Android und iOS sind für Medienbenachrichtigungen und Hintergrundsteuerung eingerichtet.
+- **Ansichten anpassen:** Akzentfarbe, Sprache, Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen. Die Lokalisierung ist noch nicht vollständig und steht auf der Roadmap.
+- **Plattformbasis:** Flutter mit einer Windows-Desktop-Implementierung für Audio und SQLite; außerdem sind plattformspezifische Integrationen für Android und iOS vorhanden.
 
----
+Die Überraschungsliste ist derzeit nur ein manuell befüllbarer Bucket. Eine zufällige Episodenauswahl passend zur Sprache der Nutzerinnen und Nutzer gibt es noch nicht. Cloud-Synchronisierung, Backup/Export und die Anbindung von Drittanbieter-Konten sind ebenfalls noch nicht implementiert.
 
-## 🛠️ Tech Stack
+## Technik
 
-- **Framework:** Flutter (Desktop & Cross-Platform)
-- **Local Database:** SQLite via `sqflite_common_ffi` (`podflow.db`)
-- **Feed Parsing:** `rss_dart` & `http`
-- **Audio & Session:** `just_audio` & `audio_session`
-- **UI & Preferences:** `material_ui`, `path`, `path_provider`, and local settings storage
+- **Framework:** Flutter
+- **Datenbank:** SQLite über `sqflite_common_ffi`
+- **Feed-Import:** `rss_dart` und `http` für RSS und Atom
+- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_background` und `audio_session`
+- **Lokale Dateien und Einstellungen:** `path_provider` und lokaler App-Speicher
 
----
+## Starten
 
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Flutter SDK (`sdk: ^3.6.0`)
-- Platform build tools for your target (e.g., Visual Studio Build Tools on Windows)
-
-### Install & Run
+Voraussetzung ist das Flutter SDK gemäß `pubspec.yaml`. Für einen Windows-Desktop-Build werden außerdem die Visual-Studio-Buildtools benötigt.
 
 ```bash
 flutter pub get
 flutter run -d windows
 ```
 
----
+## Roadmap
 
-## 📌 Current Development Status
+### Vor Release 1 / Release 1 – Erstes Release
 
-- **Build & Dependencies:** Resolved `pubspec.yaml` dependency constraints (`sqflite_common_ffi`, `flutter` SDK, `path`) for Windows desktop builds.
-- **State Preservation:** Implemented title/feed/podcast matching in `PodFlowDatabase.upsertEpisodesPreservingUserState` to update feed metadata while keeping user state (`is_favorite`, `position_seconds`, `is_completed`, `bucket`) intact.
-- **In Progress:** Investigating a state reset edge case during repeated feed refreshes (`fav` / `completed` counts reverting after a subsequent refresh cycle).
+- Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
+- Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
+- Die aktuelle Überraschungsliste aus der Oberfläche ausblenden. Sie soll später die Basis für zufällige Episoden in der eingestellten Sprache bilden.
+- PodFlow als erstes Release veröffentlichen.
+
+### Release 2 – Zweites Release
+
+- Sicherungs- und Exportfunktion für lokal gespeicherte Daten ergänzen.
+- Zweites Release veröffentlichen.
+
+### Release 3 – Drittes Release
+
+- Netzwerk-Synchronisierung von Nutzerdaten implementieren.
+- Drittes Release veröffentlichen.
+
+### Release 4 / Später
+
+- Drittanbieter-Accounts als optionale Möglichkeit zur Synchronisierung integrieren.
