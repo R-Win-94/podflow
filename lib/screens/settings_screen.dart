@@ -49,12 +49,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return terms.any((t) => t.toLowerCase().contains(q));
   }
 
-  String _limitLabel(int? limit) {
-    if (limit == null) return 'Kein Limit';
-    if (limit == 1) return '1 Folge';
-    return '$limit Folgen';
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -166,7 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: strings.availableLanguages.map((lang) {
                             final selected = settings.language == lang;
                             return ChoiceChip(
-                              label: Text(lang),
+                              label: Text(strings.languageDisplayName(lang)),
                               selected: selected,
                               onSelected: (_) {
                                 widget.controller.setLanguage(lang);
@@ -230,10 +224,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Expanded(
                               child: TextField(
                                 controller: _customRegionController,
-                                decoration: const InputDecoration(
-                                  labelText:
-                                      'Eigene Region (z. B. SN, Erzgebirge)',
-                                  border: OutlineInputBorder(),
+                                decoration: InputDecoration(
+                                  labelText: strings.tr(
+                                    'Eigene Region (z. B. SN, Erzgebirge)',
+                                  ),
+                                  border: const OutlineInputBorder(),
                                 ),
                               ),
                             ),
@@ -246,7 +241,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 widget.controller.setRegionCode(custom);
                                 _customRegionController.clear();
                               },
-                              child: const Text('Setzen'),
+                              child: Text(strings.tr('Setzen')),
                             ),
                           ],
                         ),
@@ -271,12 +266,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           spacing: 12,
                           runSpacing: 12,
                           children: presetColors.map((color) {
-                            final isSelected =
-                                settings.seedColor.toARGB32() ==
-                                    color.toARGB32();
+                            final isSelected = settings.seedColor.toARGB32() ==
+                                color.toARGB32();
                             return InkWell(
                               borderRadius: BorderRadius.circular(999),
-                              onTap: () => widget.controller.setSeedColor(color),
+                              onTap: () =>
+                                  widget.controller.setSeedColor(color),
                               child: Container(
                                 width: 40,
                                 height: 40,
@@ -316,19 +311,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Standard-Sortierung nach Erscheinungsdatum',
+                          strings
+                              .tr('Standard-Sortierung nach Erscheinungsdatum'),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 10),
                         SegmentedButton<bool>(
-                          segments: const [
+                          segments: [
                             ButtonSegment<bool>(
                               value: true,
-                              label: Text('Neu zuerst'),
+                              label: Text(strings.tr('Neu zuerst')),
                             ),
                             ButtonSegment<bool>(
                               value: false,
-                              label: Text('Alt zuerst'),
+                              label: Text(strings.tr('Alt zuerst')),
                             ),
                           ],
                           selected: {settings.sortNewestFirst},
@@ -365,10 +361,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             final selected =
                                 settings.defaultEpisodeLimit == choice;
                             return ChoiceChip(
-                              label: Text(_limitLabel(choice)),
+                              label: Text(strings.episodeLimitLabel(choice)),
                               selected: selected,
                               onSelected: (_) {
-                                widget.controller.setDefaultEpisodeLimit(choice);
+                                widget.controller
+                                    .setDefaultEpisodeLimit(choice);
                               },
                             );
                           }).toList(),

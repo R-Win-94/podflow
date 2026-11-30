@@ -56,12 +56,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return feeds.any((f) => f.feedUrl.trim().toLowerCase() == normalized);
   }
 
-  String _limitLabel(int? limit) {
-    if (limit == null) return 'Kein Limit';
-    if (limit == 1) return '1 Folge';
-    return '$limit Folgen';
-  }
-
   Future<void> _addManualFeed() async {
     final url = _urlController.text.trim();
     if (url.isEmpty) return;
@@ -73,9 +67,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
     if (!mounted) return;
 
+    final strings = widget.controller.strings;
     final msg = ok
-        ? 'Feed geladen (Limit: ${_limitLabel(_selectedLimit)}).'
-        : (widget.controller.lastFeedError ?? 'Feed konnte nicht geladen werden.');
+        ? strings.tr(
+            'Feed geladen (Limit: {limit}).',
+            params: {
+              'limit': strings.episodeLimitLabel(_selectedLimit),
+            },
+          )
+        : (widget.controller.lastFeedError ??
+            strings.tr('Feed konnte nicht geladen werden.'));
 
     if (ok) {
       _urlController.clear();
@@ -128,9 +129,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
     if (!mounted) return;
 
+    final strings = widget.controller.strings;
     final msg = ok
-        ? '${item.title} abonniert (Limit: ${_limitLabel(_selectedLimit)}).'
-        : (widget.controller.lastFeedError ?? 'Abonnieren fehlgeschlagen.');
+        ? strings.tr(
+            '{title} abonniert (Limit: {limit}).',
+            params: {
+              'title': item.title,
+              'limit': strings.episodeLimitLabel(_selectedLimit),
+            },
+          )
+        : (widget.controller.lastFeedError ??
+            strings.tr('Abonnieren fehlgeschlagen.'));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg)),
@@ -173,7 +182,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               keyboardType: TextInputType.url,
                               onSubmitted: (_) => _addManualFeed(),
                               decoration: const InputDecoration(
-                                hintText: 'https://example.com/podcast-feed.xml',
+                                hintText:
+                                    'https://example.com/podcast-feed.xml',
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -197,7 +207,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         children: _limitChoices.map((choice) {
                           final selected = _selectedLimit == choice;
                           return ChoiceChip(
-                            label: Text(_limitLabel(choice)),
+                            label: Text(
+                              widget.controller.strings
+                                  .episodeLimitLabel(choice),
+                            ),
                             selected: selected,
                             onSelected: (_) {
                               setState(() => _selectedLimit = choice);
@@ -257,9 +270,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: Text(
-                      strings.tr(
-                        'Suche über offene Verzeichnisse oder manuelle RSS-URL',
-                      ),
+                      strings.tr('Per Suche oder RSS-URL Podcasts finden.'),
                     ),
                   ),
                 )
@@ -285,7 +296,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       subtitle: Text(
                         [
                           if (item.author.isNotEmpty) item.author,
-                          item.releaseCycleHint,
+                          strings.releaseCycleHint(item.releaseCycleHint),
                         ].join(' · '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

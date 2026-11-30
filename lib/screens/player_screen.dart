@@ -27,17 +27,20 @@ class PlayerScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
+        final strings = controller.strings;
         final episode = controller.currentEpisode;
         if (episode == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Player')),
-            body: const Center(child: Text('Keine Episode ausgewählt.')),
+            appBar: AppBar(title: Text(strings.tr('Player'))),
+            body: Center(
+              child: Text(strings.tr('Keine Episode ausgewählt.')),
+            ),
           );
         }
 
         final queue = controller.playbackQueue;
         return Scaffold(
-          appBar: AppBar(title: const Text('Wiedergabe')),
+          appBar: AppBar(title: Text(strings.tr('Wiedergabe'))),
           body: LayoutBuilder(
             builder: (context, constraints) {
               final wideLayout =
@@ -92,7 +95,10 @@ class PlayerScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                     sliver: SliverToBoxAdapter(
                       child: Text(
-                        'Warteschlange (${queue.length})',
+                        strings.tr(
+                          'Warteschlange ({count})',
+                          params: {'count': '${queue.length}'},
+                        ),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -156,6 +162,7 @@ class _PlayerControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = controller.strings;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: ConstrainedBox(
@@ -262,7 +269,7 @@ class _PlayerControls extends StatelessWidget {
               runSpacing: 4,
               children: [
                 IconButton(
-                  tooltip: 'Vorherige Episode',
+                  tooltip: strings.tr('Vorherige Episode'),
                   onPressed: controller.hasPreviousInQueue
                       ? controller.playPrevious
                       : null,
@@ -270,7 +277,7 @@ class _PlayerControls extends StatelessWidget {
                   iconSize: 30,
                 ),
                 IconButton(
-                  tooltip: '10 Sekunden zurück',
+                  tooltip: strings.tr('10 Sekunden zurück'),
                   onPressed: () =>
                       controller.skipBy(const Duration(seconds: -10)),
                   icon: const Icon(Icons.replay_10),
@@ -296,14 +303,14 @@ class _PlayerControls extends StatelessWidget {
                         ),
                 ),
                 IconButton(
-                  tooltip: '30 Sekunden vor',
+                  tooltip: strings.tr('30 Sekunden vor'),
                   onPressed: () =>
                       controller.skipBy(const Duration(seconds: 30)),
                   icon: const Icon(Icons.forward_30),
                   iconSize: 30,
                 ),
                 IconButton(
-                  tooltip: 'Nächste Episode',
+                  tooltip: strings.tr('Nächste Episode'),
                   onPressed:
                       controller.hasNextInQueue ? controller.playNext : null,
                   icon: const Icon(Icons.skip_next),
@@ -346,17 +353,16 @@ class _PlayerControls extends StatelessWidget {
                   ),
                 ),
                 PopupMenuButton<int>(
-                  tooltip: 'Sleep-Timer',
+                  tooltip: strings.tr('Sleep-Timer'),
                   onSelected: (minutes) {
                     controller.setSleepTimer(Duration(minutes: minutes));
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 5, child: Text('5 Minuten')),
-                    PopupMenuItem(value: 10, child: Text('10 Minuten')),
-                    PopupMenuItem(value: 15, child: Text('15 Minuten')),
-                    PopupMenuItem(value: 30, child: Text('30 Minuten')),
-                    PopupMenuItem(value: 45, child: Text('45 Minuten')),
-                    PopupMenuItem(value: 60, child: Text('60 Minuten')),
+                  itemBuilder: (context) => [
+                    for (final minutes in const [5, 10, 15, 30, 45, 60])
+                      PopupMenuItem(
+                        value: minutes,
+                        child: Text(strings.sleepTimerOption(minutes)),
+                      ),
                   ],
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -367,7 +373,7 @@ class _PlayerControls extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           controller.sleepTimerRemaining == null
-                              ? 'Sleep-Timer'
+                              ? strings.tr('Sleep-Timer')
                               : formatTime(controller.sleepTimerRemaining!),
                         ),
                       ],
@@ -376,7 +382,7 @@ class _PlayerControls extends StatelessWidget {
                 ),
                 if (controller.sleepTimerRemaining != null)
                   IconButton(
-                    tooltip: 'Sleep-Timer abbrechen',
+                    tooltip: strings.tr('Sleep-Timer abbrechen'),
                     onPressed: () => controller.setSleepTimer(null),
                     icon: const Icon(Icons.timer_off_outlined),
                   ),
@@ -404,13 +410,17 @@ class _QueuePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = controller.strings;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
-            'Warteschlange (${queue.length})',
+            strings.tr(
+              'Warteschlange ({count})',
+              params: {'count': '${queue.length}'},
+            ),
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),

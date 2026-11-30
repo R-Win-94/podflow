@@ -13,6 +13,7 @@ class NowPlayingBar extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
+        final strings = controller.strings;
         final episode = controller.currentEpisode;
         if (episode == null) return const SizedBox.shrink();
 
@@ -67,7 +68,9 @@ class NowPlayingBar extends StatelessWidget {
                     ),
                   ),
                   trailing: IconButton(
-                    tooltip: controller.isPlaying ? 'Pause' : 'Abspielen',
+                    tooltip: controller.isPlaying
+                        ? strings.tr('Pause')
+                        : strings.tr('Abspielen'),
                     onPressed: controller.togglePlayback,
                     icon: Icon(
                       controller.isPlaying ? Icons.pause : Icons.play_arrow,

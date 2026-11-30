@@ -13,46 +13,11 @@ class EpisodeDetailScreen extends StatelessWidget {
     required this.episodeId,
   });
 
-  String _formatRelativeDate(int publishedAtEpochMs) {
-    if (publishedAtEpochMs <= 0) return 'Unbekanntes Datum';
-    final published =
-        DateTime.fromMillisecondsSinceEpoch(publishedAtEpochMs).toLocal();
-    final now = DateTime.now();
-    final diff = now.difference(published);
-
-    if (diff.isNegative || diff.inHours < 1) {
-      final mins = diff.inMinutes.abs();
-      return mins <= 1 ? 'gerade eben' : 'vor $mins Min.';
-    }
-    if (diff.inHours < 24) {
-      return 'vor ${diff.inHours} Std.';
-    }
-    final days = diff.inDays;
-    if (days == 1) return 'gestern';
-    if (days < 7) return 'vor $days Tagen';
-    if (days < 30) {
-      final weeks = (days / 7).floor();
-      return weeks == 1 ? 'vor 1 Woche' : 'vor $weeks Wochen';
-    }
-    if (days < 365) {
-      final months = (days / 30).floor();
-      return months == 1 ? 'vor 1 Monat' : 'vor $months Monaten';
-    }
-    final years = (days / 365).floor();
-    return years == 1 ? 'vor 1 Jahr' : 'vor $years Jahren';
-  }
-
   String _formatMinutesSeconds(int totalSeconds) {
     final safe = totalSeconds < 0 ? 0 : totalSeconds;
     final mins = safe ~/ 60;
     final secs = safe % 60;
     return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
-  }
-
-  String _statusLabel(EpisodeItem ep) {
-    if (ep.isCompleted) return 'Angehört';
-    if (ep.positionSeconds > 0) return 'In Arbeit';
-    return 'Nicht angehört';
   }
 
   @override
@@ -69,7 +34,7 @@ class EpisodeDetailScreen extends StatelessWidget {
         if (episode == null) {
           return Scaffold(
             appBar: AppBar(title: Text(strings.appTitle)),
-            body: const Center(child: Text('Episode nicht gefunden.')),
+            body: Center(child: Text(strings.tr('Episode nicht gefunden.'))),
           );
         }
 
@@ -142,7 +107,8 @@ class EpisodeDetailScreen extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               [
-                                _formatRelativeDate(episode.publishedAtEpochMs),
+                                strings
+                                    .relativeDate(episode.publishedAtEpochMs),
                                 if (episode.durationLabel.isNotEmpty)
                                   episode.durationLabel,
                                 episode.releaseCycleHint,
@@ -151,7 +117,15 @@ class EpisodeDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             Chip(
-                              label: Text(_statusLabel(episode)),
+                              label: Text(
+                                strings.tr(
+                                  episode.isCompleted
+                                      ? 'Angehört'
+                                      : episode.positionSeconds > 0
+                                          ? 'In Arbeit'
+                                          : 'Nicht angehört',
+                                ),
+                              ),
                               visualDensity: VisualDensity.compact,
                             ),
                           ],
@@ -200,8 +174,8 @@ class EpisodeDetailScreen extends StatelessWidget {
                         label: Text(
                           controller.currentEpisode?.id == episode.id &&
                                   controller.isPlaying
-                              ? 'Pause'
-                              : 'Abspielen',
+                              ? strings.tr('Pause')
+                              : strings.tr('Abspielen'),
                         ),
                       ),
                       if (episode.downloadPath == null)
@@ -237,8 +211,8 @@ class EpisodeDetailScreen extends StatelessWidget {
                                     ),
                           label: Text(
                             controller.downloadProgressFor(episode.id) == null
-                                ? 'Herunterladen'
-                                : 'Wird geladen',
+                                ? strings.tr('Herunterladen')
+                                : strings.tr('Wird geladen'),
                           ),
                         )
                       else
@@ -254,7 +228,7 @@ class EpisodeDetailScreen extends StatelessWidget {
                             }
                           },
                           icon: const Icon(Icons.delete_outline),
-                          label: const Text('Offline entfernen'),
+                          label: Text(strings.tr('Offline entfernen')),
                         ),
                     ],
                   ),
@@ -271,7 +245,7 @@ class EpisodeDetailScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Wiedergabefortschritt',
+                            strings.tr('Wiedergabefortschritt'),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                           Text(
@@ -297,8 +271,8 @@ class EpisodeDetailScreen extends StatelessWidget {
                             ),
                             label: Text(
                               episode.isCompleted
-                                  ? 'Als ungehört markieren'
-                                  : 'Als angehört markieren',
+                                  ? strings.tr('Als ungehört markieren')
+                                  : strings.tr('Als angehört markieren'),
                             ),
                           ),
                           OutlinedButton.icon(
@@ -310,7 +284,7 @@ class EpisodeDetailScreen extends StatelessWidget {
                               isCompleted: false,
                             ),
                             icon: const Icon(Icons.timelapse),
-                            label: const Text('Auf 50 % setzen'),
+                            label: Text(strings.tr('Auf 50 % setzen')),
                           ),
                           OutlinedButton.icon(
                             onPressed: () =>
@@ -332,14 +306,16 @@ class EpisodeDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Shownotes',
+                        strings.tr('Shownotes'),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         episode.summary.trim().isNotEmpty
                             ? episode.summary.trim()
-                            : 'Für diese Episode sind keine Shownotes im Feed hinterlegt.',
+                            : strings.tr(
+                                'Für diese Episode sind keine Shownotes im Feed hinterlegt.',
+                              ),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],

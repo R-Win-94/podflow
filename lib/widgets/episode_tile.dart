@@ -37,7 +37,7 @@ class EpisodeTile extends StatelessWidget {
           [
             episode.podcastName,
             if (episode.durationLabel.isNotEmpty) episode.durationLabel,
-            if (episode.isCompleted) 'Angehört',
+            if (episode.isCompleted) strings.tr('Angehört'),
             if (!episode.isCompleted && episode.positionSeconds > 0)
               '${(episode.progressFraction * 100).round()}%',
           ].join(' · '),
@@ -51,8 +51,8 @@ class EpisodeTile extends StatelessWidget {
               IconButton(
                 tooltip: controller.currentEpisode?.id == episode.id &&
                         controller.isPlaying
-                    ? 'Pause'
-                    : 'Abspielen',
+                    ? strings.tr('Pause')
+                    : strings.tr('Abspielen'),
                 icon: Icon(
                   controller.currentEpisode?.id == episode.id &&
                           controller.isPlaying

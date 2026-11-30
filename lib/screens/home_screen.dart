@@ -96,8 +96,10 @@ class _HomeScreenState extends State<HomeScreen> {
         final favShowsNewList = widget.controller.newEpisodesFromFavoriteShows(
           newestFirst: newestFirst,
         );
-        final newList = _filteredByBucket(EpisodeBucket.newEpisodes, newestFirst);
-        final savedList = _filteredByBucket(EpisodeBucket.favorites, newestFirst);
+        final newList =
+            _filteredByBucket(EpisodeBucket.newEpisodes, newestFirst);
+        final savedList =
+            _filteredByBucket(EpisodeBucket.favorites, newestFirst);
         final surpriseList =
             _filteredByBucket(EpisodeBucket.surprise, newestFirst);
         final inProgressList = widget.controller.inProgressEpisodes;
@@ -118,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () => _openDiscover(context),
               ),
               IconButton(
-                tooltip: 'Feeds aktualisieren',
+                tooltip: strings.tr('Feeds aktualisieren'),
                 icon: widget.controller.isSyncingFeeds
                     ? const SizedBox(
                         width: 20,
@@ -175,18 +177,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Sortierung',
+                    strings.tr('Sortierung'),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   SegmentedButton<bool>(
-                    segments: const [
+                    segments: [
                       ButtonSegment<bool>(
                         value: true,
-                        label: Text('Neu zuerst'),
+                        label: Text(strings.tr('Neu zuerst')),
                       ),
                       ButtonSegment<bool>(
                         value: false,
-                        label: Text('Alt zuerst'),
+                        label: Text(strings.tr('Alt zuerst')),
                       ),
                     ],
                     selected: {newestFirst},
@@ -198,11 +200,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
               _SectionHeader(
-                title: 'Weiterhören',
+                title: strings.tr('Weiterhören'),
                 count: inProgressList.length,
               ),
               if (inProgressList.isEmpty)
-                _EmptyHint(text: 'Keine teilweise gehörten Episoden.')
+                _EmptyHint(
+                  text: strings.tr('Keine teilweise gehörten Episoden.'),
+                )
               else
                 ...inProgressList.map(
                   (ep) => EpisodeTile(
@@ -216,11 +220,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               const SizedBox(height: 16),
               _SectionHeader(
-                title: 'Offline-Downloads',
+                title: strings.tr('Offline-Downloads'),
                 count: downloadedList.length,
               ),
               if (downloadedList.isEmpty)
-                _EmptyHint(text: 'Noch keine Episoden heruntergeladen.')
+                _EmptyHint(
+                  text: strings.tr('Noch keine Episoden heruntergeladen.'),
+                )
               else
                 ...downloadedList.map(
                   (ep) => EpisodeTile(
@@ -239,9 +245,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (favShowsNewList.isEmpty)
                 _EmptyHint(
-                  text: settings.favoriteFeedIds.isEmpty
-                      ? 'Noch keine Lieblingssendungen markiert.'
-                      : 'Aktuell keine neuen Folgen von deinen Lieblingssendungen.',
+                  text: strings.tr(
+                    settings.favoriteFeedIds.isEmpty
+                        ? 'Noch keine Lieblingssendungen markiert.'
+                        : 'Aktuell keine neuen Folgen von deinen Lieblingssendungen.',
+                  ),
                 )
               else
                 ...favShowsNewList.map(
@@ -258,9 +266,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _SectionHeader(title: strings.newEpisodes, count: newList.length),
               if (newList.isEmpty)
                 _EmptyHint(
-                  text: strings.tr(
-                    'Aktuell keine neuen Folgen in dieser Ansicht.',
-                  ),
+                  text: strings
+                      .tr('Aktuell keine neuen Folgen in dieser Ansicht.'),
                 )
               else
                 ...newList.map(
@@ -274,11 +281,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
-              _SectionHeader(title: strings.savedEpisodes, count: savedList.length),
+              _SectionHeader(
+                  title: strings.savedEpisodes, count: savedList.length),
               if (savedList.isEmpty)
-                _EmptyHint(
-                  text: 'Noch keine Episoden gespeichert.',
-                )
+                _EmptyHint(text: strings.tr('Noch keine Episoden gespeichert.'))
               else
                 ...savedList.map(
                   (ep) => EpisodeTile(
@@ -297,7 +303,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (surpriseList.isEmpty)
                 _EmptyHint(
-                  text: strings.tr('Noch keine Überraschungsfolgen vorgemerkt.'),
+                  text:
+                      strings.tr('Noch keine Überraschungsfolgen vorgemerkt.'),
                 )
               else
                 ...surpriseList.map(

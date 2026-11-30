@@ -1,7 +1,7 @@
 # PodFlow
 
 > [!NOTE]
-> **PodFlow ist vibecoded:** Die App wurde im iterativen Dialog und mit KI-Unterstützung – unter anderem GitHub Copilot – entwickelt, getestet und geformt. Sie wächst Schritt für Schritt; die Roadmap beschreibt ausdrücklich noch offene Arbeit.
+> **PodFlow ist vibecoded:** Die App wurde im iterativen Dialog und mit KI-Unterstützung – unter anderem GitHub Copilot – entwickelt, getestet und geformt. Sie wächst Schritt für Schritt; die Roadmap zeigt, was erledigt ist und was noch ansteht.
 
 Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatus bleiben lokal auf deinem Gerät; für Feed-Abruf, Suche und Streaming braucht PodFlow eine Internetverbindung.
 
@@ -14,7 +14,7 @@ Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatu
 - **Audio abspielen:** Folgen streamen oder Downloads abspielen, Wiedergabe pausieren und fortsetzen, in einer Queue weiterschalten, springen und die Wiedergabegeschwindigkeit ändern. Der Fortschritt wird gespeichert; ein Sleep-Timer ist ebenfalls vorhanden.
 - **Offline hören:** Einzelne Folgen herunterladen und Downloads später wieder entfernen.
 - **Hintergrundwiedergabe:** Android und iOS sind für Medienbenachrichtigungen und Hintergrundsteuerung eingerichtet.
-- **Ansichten anpassen:** Akzentfarbe, Sprache, Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen. Die Lokalisierung ist noch nicht vollständig und steht auf der Roadmap.
+- **Ansichten anpassen:** Akzentfarbe, Sprache (Deutsch, Säggssch, English (UK), Französisch), Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen.
 - **Plattformbasis:** Flutter mit einer Windows-Desktop-Implementierung für Audio und SQLite; außerdem sind plattformspezifische Integrationen für Android und iOS vorhanden.
 
 Die Überraschungsliste ist derzeit nur ein manuell befüllbarer Bucket. Eine zufällige Episodenauswahl passend zur Sprache der Nutzerinnen und Nutzer gibt es noch nicht. Cloud-Synchronisierung, Backup/Export und die Anbindung von Drittanbieter-Konten sind ebenfalls noch nicht implementiert.
@@ -40,7 +40,7 @@ flutter run -d windows
 
 ### Vor Release 1 / Release 1 – Erstes Release
 
-- Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
+- [x] Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
 - Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
 - Die aktuelle Überraschungsliste aus der Oberfläche ausblenden. Sie soll später die Basis für zufällige Episoden in der eingestellten Sprache bilden.
 - PodFlow als erstes Release veröffentlichen.

@@ -21,12 +21,6 @@ class PodcastDetailScreen extends StatefulWidget {
 class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
   bool? _localNewestFirst;
 
-  String _limitLabel(int? limit) {
-    if (limit == null) return 'Kein Limit';
-    if (limit == 1) return '1 Folge';
-    return '$limit Folgen';
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -41,12 +35,11 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
         if (feed == null) {
           return Scaffold(
             appBar: AppBar(title: Text(strings.subscriptions)),
-            body: const Center(child: Text('Podcast nicht gefunden.')),
+            body: Center(child: Text(strings.tr('Podcast nicht gefunden.'))),
           );
         }
 
-        final isFavShow =
-            widget.controller.settings.isFavoriteFeedId(feed.id);
+        final isFavShow = widget.controller.settings.isFavoriteFeedId(feed.id);
         final effectiveNewestFirst =
             _localNewestFirst ?? widget.controller.settings.sortNewestFirst;
         final allEpisodes = widget.controller.episodesForFeed(
@@ -130,12 +123,18 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${feed.releaseCycleHint} · ${allEpisodes.length} Episoden gesamt',
+                                  '${strings.releaseCycleHint(feed.releaseCycleHint)} · ${strings.totalEpisodesLabel(allEpisodes.length)}',
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Listen-Limit: ${_limitLabel(effectiveLimit)} (hier alle Folgen sichtbar)',
+                                  strings.tr(
+                                    'Listen-Limit: {limit} (hier alle Folgen sichtbar)',
+                                    params: {
+                                      'limit': strings
+                                          .episodeLimitLabel(effectiveLimit),
+                                    },
+                                  ),
                                   style: Theme.of(context)
                                       .textTheme
                                       .bodySmall
@@ -174,30 +173,31 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             initialValue: effectiveLimit,
                             onSelected: (value) => widget.controller
                                 .setEpisodeLimit(feed.title, value),
-                            itemBuilder: (context) => const [
-                              PopupMenuItem<int?>(
-                                value: null,
-                                child: Text('Kein Limit'),
-                              ),
-                              PopupMenuItem<int?>(
-                                value: 1,
-                                child: Text('1 Folge'),
-                              ),
-                              PopupMenuItem<int?>(
-                                value: 3,
-                                child: Text('3 Folgen'),
-                              ),
-                              PopupMenuItem<int?>(
-                                value: 5,
-                                child: Text('5 Folgen'),
-                              ),
-                              PopupMenuItem<int?>(
-                                value: 10,
-                                child: Text('10 Folgen'),
-                              ),
+                            itemBuilder: (context) => [
+                              for (final limit in const <int?>[
+                                null,
+                                1,
+                                3,
+                                5,
+                                10,
+                              ])
+                                PopupMenuItem<int?>(
+                                  value: limit,
+                                  child: Text(
+                                    strings.episodeLimitLabel(limit),
+                                  ),
+                                ),
                             ],
                             child: Chip(
-                              label: Text('Limit: ${_limitLabel(effectiveLimit)}'),
+                              label: Text(
+                                strings.tr(
+                                  'Limit: {limit}',
+                                  params: {
+                                    'limit': strings
+                                        .episodeLimitLabel(effectiveLimit),
+                                  },
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -211,18 +211,21 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Alle Episoden (${allEpisodes.length})',
+                    strings.tr(
+                      'Alle Episoden ({count})',
+                      params: {'count': '${allEpisodes.length}'},
+                    ),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   SegmentedButton<bool>(
-                    segments: const [
+                    segments: [
                       ButtonSegment<bool>(
                         value: true,
-                        label: Text('Neu zuerst'),
+                        label: Text(strings.tr('Neu zuerst')),
                       ),
                       ButtonSegment<bool>(
                         value: false,
-                        label: Text('Alt zuerst'),
+                        label: Text(strings.tr('Alt zuerst')),
                       ),
                     ],
                     selected: {effectiveNewestFirst},
@@ -234,9 +237,11 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
               ),
               const SizedBox(height: 8),
               if (allEpisodes.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: Text('Keine Episoden vorhanden.')),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: Text(strings.tr('Keine Episoden vorhanden.')),
+                  ),
                 )
               else
                 ...allEpisodes.map(
@@ -256,7 +261,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                       subtitle: Text(
                         [
                           if (ep.durationLabel.isNotEmpty) ep.durationLabel,
-                          if (ep.isCompleted) 'Angehört',
+                          if (ep.isCompleted) strings.tr('Angehört'),
                           if (!ep.isCompleted && ep.positionSeconds > 0)
                             '${(ep.progressFraction * 100).round()}%',
                         ].join(' · '),
@@ -268,8 +273,8 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             tooltip:
                                 widget.controller.currentEpisode?.id == ep.id &&
                                         widget.controller.isPlaying
-                                    ? 'Pause'
-                                    : 'Abspielen',
+                                    ? strings.tr('Pause')
+                                    : strings.tr('Abspielen'),
                             icon: Icon(
                               widget.controller.currentEpisode?.id == ep.id &&
                                       widget.controller.isPlaying

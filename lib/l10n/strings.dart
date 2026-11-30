@@ -132,7 +132,7 @@ class PodFlowStrings {
     }
 
     for (final entry in params.entries) {
-      text = text.replaceAll('{\${entry.key}}', entry.value);
+      text = text.replaceAll('{${entry.key}}', entry.value);
     }
     return text;
   }
@@ -201,6 +201,100 @@ class PodFlowStrings {
     return rows;
   }
 
+  String languageDisplayName(String language) {
+    switch (language) {
+      case 'English(UK)':
+        return 'English (UK)';
+      case 'Francais':
+        return 'Français';
+      default:
+        return language;
+    }
+  }
+
+  String episodeLimitLabel(int? limit) {
+    if (limit == null) return tr('Kein Limit');
+    if (limit == 1) return tr('1 Folge');
+    return tr('{count} Folgen', params: {'count': '$limit'});
+  }
+
+  String episodeCountLabel(int count) {
+    if (count == 1) return tr('1 Folge');
+    return tr('{count} Folgen', params: {'count': '$count'});
+  }
+
+  String totalEpisodesLabel(int count) {
+    if (count == 1) return tr('1 Episode gesamt');
+    return tr('{count} Episoden gesamt', params: {'count': '$count'});
+  }
+
+  String sleepTimerOption(int minutes) =>
+      tr('{count} Minuten', params: {'count': '$minutes'});
+
+  String releaseCycleHint(String hint) => tr(hint);
+
+  String relativeDate(int publishedAtEpochMs, {DateTime? now}) {
+    if (publishedAtEpochMs <= 0) return tr('Unbekanntes Datum');
+
+    final published =
+        DateTime.fromMillisecondsSinceEpoch(publishedAtEpochMs).toLocal();
+    final difference = (now ?? DateTime.now()).difference(published);
+
+    if (difference.isNegative) {
+      final minutes = difference.inMinutes.abs();
+      if (minutes <= 1) return tr('Gerade eben');
+      if (difference.inHours.abs() < 1) {
+        return tr('In {count} Minuten', params: {'count': '$minutes'});
+      }
+      if (difference.inDays.abs() < 1) {
+        if (difference.inHours.abs() == 1) return tr('In einer Stunde');
+        return tr(
+          'In {count} Stunden',
+          params: {'count': '${difference.inHours.abs()}'},
+        );
+      }
+      if (difference.inDays.abs() == 1) return tr('Morgen');
+      return tr(
+        'In {count} Tagen',
+        params: {'count': '${difference.inDays.abs()}'},
+      );
+    }
+    if (difference.inHours < 1) {
+      final minutes = difference.inMinutes;
+      if (minutes <= 1) return tr('Gerade eben');
+      return tr('Vor {count} Minuten', params: {'count': '$minutes'});
+    }
+    if (difference.inHours < 24) {
+      return tr(
+        'Vor {count} Stunden',
+        params: {'count': '${difference.inHours}'},
+      );
+    }
+
+    final days = difference.inDays;
+    if (days == 1) return tr('Gestern');
+    if (days < 7) {
+      return tr('Vor {count} Tagen', params: {'count': '$days'});
+    }
+    if (days < 30) {
+      final weeks = (days / 7).floor();
+      return weeks == 1
+          ? tr('Vor einer Woche')
+          : tr('Vor {count} Wochen', params: {'count': '$weeks'});
+    }
+    if (days < 365) {
+      final months = (days / 30).floor();
+      return months == 1
+          ? tr('Vor einem Monat')
+          : tr('Vor {count} Monaten', params: {'count': '$months'});
+    }
+
+    final years = (days / 365).floor();
+    return years == 1
+        ? tr('Vor einem Jahr')
+        : tr('Vor {count} Jahren', params: {'count': '$years'});
+  }
+
   String get appTitle => 'PodFlow';
   String get settings => tr('Einstellungen');
   String get subscriptions => tr('Abos');
@@ -227,7 +321,8 @@ class PodFlowStrings {
       tr('Beliebt in {region}', params: {'region': region});
   String get chartsIntl => tr('International');
 
-  String get defaultEpisodeLimitTitle => tr('Standard Episodenlimit pro Sendung');
+  String get defaultEpisodeLimitTitle =>
+      tr('Standard Episodenlimit pro Sendung');
 
   String get defaultEpisodeLimitHint => tr(
         isSie

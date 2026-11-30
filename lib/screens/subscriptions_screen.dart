@@ -10,12 +10,6 @@ class SubscriptionsScreen extends StatelessWidget {
 
   const SubscriptionsScreen({super.key, required this.controller});
 
-  String _limitChipLabel(int? limit) {
-    if (limit == null) return 'Offen';
-    if (limit == 1) return '1 Folge';
-    return '$limit Folgen';
-  }
-
   Future<void> _confirmAndDelete(
     BuildContext context,
     PodcastFeed feed,
@@ -25,12 +19,15 @@ class SubscriptionsScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(controller.strings.tr('Abo entfernen')),
         content: Text(
-          '„${feed.title}“ und zugehörige Folgen wirklich aus PodFlow entfernen?',
+          controller.strings.tr(
+            '„{title}“ und zugehörige Folgen wirklich aus PodFlow entfernen?',
+            params: {'title': feed.title},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Abbrechen'),
+            child: Text(controller.strings.tr('Abbrechen')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -45,7 +42,14 @@ class SubscriptionsScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('„${feed.title}“ entfernt.')),
+      SnackBar(
+        content: Text(
+          controller.strings.tr(
+            '„{title}“ entfernt.',
+            params: {'title': feed.title},
+          ),
+        ),
+      ),
     );
   }
 
@@ -177,7 +181,7 @@ class SubscriptionsScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '${feed.releaseCycleHint} · $episodeCount Folgen',
+                                          '${strings.releaseCycleHint(feed.releaseCycleHint)} · ${strings.episodeCountLabel(episodeCount)}',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall,
@@ -214,31 +218,26 @@ class SubscriptionsScreen extends StatelessWidget {
                                     initialValue: effectiveLimit,
                                     onSelected: (value) => controller
                                         .setEpisodeLimit(feed.title, value),
-                                    itemBuilder: (context) => const [
-                                      PopupMenuItem<int?>(
-                                        value: null,
-                                        child: Text('Kein Limit'),
-                                      ),
-                                      PopupMenuItem<int?>(
-                                        value: 1,
-                                        child: Text('1 Folge'),
-                                      ),
-                                      PopupMenuItem<int?>(
-                                        value: 3,
-                                        child: Text('3 Folgen'),
-                                      ),
-                                      PopupMenuItem<int?>(
-                                        value: 5,
-                                        child: Text('5 Folgen'),
-                                      ),
-                                      PopupMenuItem<int?>(
-                                        value: 10,
-                                        child: Text('10 Folgen'),
-                                      ),
+                                    itemBuilder: (context) => [
+                                      for (final limit in const [
+                                        null,
+                                        1,
+                                        3,
+                                        5,
+                                        10
+                                      ])
+                                        PopupMenuItem<int?>(
+                                          value: limit,
+                                          child: Text(
+                                            strings.episodeLimitLabel(limit),
+                                          ),
+                                        ),
                                     ],
                                     child: Chip(
-                                      label:
-                                          Text(_limitChipLabel(effectiveLimit)),
+                                      label: Text(
+                                        strings
+                                            .episodeLimitLabel(effectiveLimit),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -259,9 +258,17 @@ class SubscriptionsScreen extends StatelessWidget {
                                               SnackBar(
                                                 content: Text(
                                                   ok
-                                                      ? '„${feed.title}“ aktualisiert.'
-                                                      : (controller.lastFeedError ??
-                                                          'Aktualisierung fehlgeschlagen.'),
+                                                      ? strings.tr(
+                                                          '„{title}“ aktualisiert.',
+                                                          params: {
+                                                            'title': feed.title,
+                                                          },
+                                                        )
+                                                      : (controller
+                                                              .lastFeedError ??
+                                                          strings.tr(
+                                                            'Aktualisierung fehlgeschlagen.',
+                                                          )),
                                                 ),
                                               ),
                                             );

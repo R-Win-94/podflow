@@ -351,8 +351,9 @@ class PodFlowController extends ChangeNotifier {
 
     final uri = Uri.tryParse(episode.audioUrl?.trim() ?? '');
     if (uri == null || (!uri.isScheme('http') && !uri.isScheme('https'))) {
-      throw const FormatException(
-          'Für diese Episode gibt es keine Audio-Datei.');
+      throw FormatException(
+        _strings.tr('Für diese Episode gibt es keine Audio-Datei.'),
+      );
     }
     return AudioSource.uri(uri, tag: mediaItem);
   }
@@ -366,8 +367,9 @@ class PodFlowController extends ChangeNotifier {
         (queue ?? _episodes).where(_hasPlayableSource).toList(growable: true);
     if (!candidates.any((item) => item.id == episode.id)) {
       if (!_hasPlayableSource(episode)) {
-        throw const FormatException(
-            'Für diese Episode gibt es keine Audio-Datei.');
+        throw FormatException(
+          _strings.tr('Für diese Episode gibt es keine Audio-Datei.'),
+        );
       }
       candidates.insert(0, episode);
     }
@@ -375,7 +377,10 @@ class PodFlowController extends ChangeNotifier {
     final startIndex = candidates.indexWhere((item) => item.id == episode.id);
     if (startIndex < 0) {
       throw StateError(
-          'Die Episode konnte nicht in die Warteschlange geladen werden.');
+        _strings.tr(
+          'Die Episode konnte nicht in die Warteschlange geladen werden.',
+        ),
+      );
     }
 
     _isLoadingAudio = true;

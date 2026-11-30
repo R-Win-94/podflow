@@ -15,11 +15,12 @@ Lieblingssendungen|Lieblingssendungen|Favourite shows|Émissions favorites
 Neues von meinen Lieblingssendungen|Neues von meinen Lieblingssendungen|New from my favourite shows|Nouveautés de mes émissions favorites
 Überraschungsliste|Überraschungsliste|Surprise queue|File surprise
 Entdecken|Entdecken|Discover|Découvrir
+Suche über offene Verzeichnisse oder manuelle RSS-URL|Such in offenen Verzeichnisn oder gib de RSS-URL manuell ei|Search open directories or enter an RSS URL manually|Rechercher dans les annuaires ouverts ou saisir une URL RSS manuellement
 Beliebt in {region}|Beliebt in {region}|Popular in {region}|Populaires en {region}
 International|International|International|International
 Stimmungsbild der lokalen Podcast-Charts|Stimmungsbild der hiesigen Podcast-Charts|Snapshot of local podcast charts|Aperçu des classements locaux de podcasts
 Internationale Top-Sendungen|Internationale Top-Sendungen|International top shows|Meilleurs podcasts internationaux
-Suche über offene Verzeichnisse oder manuelle RSS-URL|Suche über offene Verzeichnisse oder manuelle RSS-URL|Search open directories or add a manual RSS feed|Rechercher dans des annuaires ouverts ou ajouter un flux RSS
+Per Suche oder RSS-URL Podcasts finden.|Per Suche oder RSS-URL Podcasts finden.|Find podcasts using search or an RSS feed URL.|Trouver des podcasts par recherche ou avec une URL de flux RSS.
 Podcast suchen (Titel, Thema, Stichwort)...|Podcast suchn (Titel, Thema, Stichwort)...|Search podcasts (title, topic, keyword)...|Rechercher un podcast (titre, thème, mot-clé)...
 Suchen|Suchn|Search|Rechercher
 Direkte RSS- oder Atom-URL|Direkte RSS- oder Atom-URL|Direct RSS or Atom URL|URL RSS ou Atom directe
@@ -30,9 +31,94 @@ Noch keine Podcasts abonniert.|Nu hamwer gar kee Podcasts abonniert.|No subscrib
 Abo entfernen|Abo wechmachn|Unsubscribe|Désabonner
 Feed aktualisieren|Feed frisch holn|Refresh feed|Actualiser le flux
 Standard Episodenlimit pro Sendung|Standard Episodenlimit pro Sendung|Default episode limit per show|Limite d'épisodes par défaut par émission
-Leg fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).|Leg fest, wie viel Folgen pro Sendung standardmäßig dableiben sollen (ohne Limit = unbegrenzt).|Choose how many episodes to keep per show by default (none means unlimited).|Indiquez combien d'épisodes conserver par défaut par émission (sans limite = illimité).
-Legen Sie fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).|Lege Se fest, wie viel Folgen pro Sendung standardmäßig dableiben sollen (ohne limite = illimité).|Choose how many episodes to keep per show by default (empty means unlimited).|Choisissez combien d'épisodes conserver par défaut par émission (aucune limite = illimité).
+Leg fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).|Leg fest, wie viele Folgen pro Sendung standardmäßig dableiben sollen (ohne Limit = unbegrenzt).|Choose how many episodes to keep per show by default (none means unlimited).|Indiquez combien d'épisodes conserver par défaut par émission (sans limite = illimité).
+Legen Sie fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).|Legn Se fest, wie viele Folgen pro Sendung standardmäßig dableiben sollen (ohne Limit = unbegrenzt).|Choose how many episodes to keep per show by default (none means unlimited).|Choisissez combien d'épisodes conserver par défaut par émission (aucune limite = illimité).
 Episoden-Limit pro Podcast|Episoden-Limit pro Podcast|Episode limits per podcast|Limite d'épisodes par podcast
 Einstellungen durchsuchen (z. B. Sprache, Du/Sie, Farbe, Limit)...|Einstellungen durchsuchen (z. B. Säggssch, Farbe, Limit)...|Search settings (e.g. language, colour, limit)...|Rechercher dans les paramètres (ex. langue, couleur, limite)...
 Keine passenden Einstellungen gefunden.|Da is nischt Passendes dabei rausgekommen.|Nothing matched your search.|Aucun paramètre correspondant trouvé.
 Es wurden keine passenden Einstellungen gefunden.|Da hamwer leider nischt Passendes gefunden.|No matching settings were found.|Aucun paramètre correspondant n'a été trouvé.
+Neu zuerst|De neisten zuerst|Newest first|Les plus récents d'abord
+Alt zuerst|De ältesten zuerst|Oldest first|Les plus anciens d'abord
+Sortierung|Sortierung|Sort order|Tri
+Weiterhören|Weiterhörn|Continue listening|Reprendre l'écoute
+Keine teilweise gehörten Episoden.|Kee Folgen zum Weiterhörn.|No episodes in progress.|Aucun épisode en cours d'écoute.
+Offline-Downloads|Offline-Downloads|Downloads|Téléchargements hors ligne
+Noch keine Episoden heruntergeladen.|Nu sin noch kee Folgen runtergeladen.|No episodes downloaded yet.|Aucun épisode téléchargé pour le moment.
+Aktuell keine neuen Folgen von deinen Lieblingssendungen.|Grad gibts nischt Neues von deinen Lieblingssendungen.|No new episodes from your favourite shows right now.|Aucun nouvel épisode de vos émissions favorites pour le moment.
+Aktuell keine neuen Folgen in dieser Ansicht.|Grad gibts hier nischt Neues.|No new episodes in this view right now.|Aucun nouvel épisode dans cette vue pour le moment.
+Noch keine Episoden gespeichert.|Noch kee Folgen gespeichert.|No episodes saved yet.|Aucun épisode enregistré pour le moment.
+Noch keine Lieblingssendungen markiert.|Noch kee Lieblingssendungen markiert.|No favourite shows selected yet.|Aucune émission favorite sélectionnée pour le moment.
+Noch keine Überraschungsfolgen vorgemerkt.|Noch kee Überraschungsfolgen vorgemerkt.|No surprise episodes queued yet.|Aucun épisode surprise mis de côté pour le moment.
+Feeds aktualisieren|Feeds frisch holn|Refresh feeds|Actualiser les flux
+Pause|Pause|Pause|Pause
+Abspielen|Abspüln|Play|Lire
+Player|Player|Player|Lecteur
+Wiedergabe|Wiedergabe|Playback|Lecture
+Keine Episode ausgewählt.|Kee Folge ausgewählt.|No episode selected.|Aucun épisode sélectionné.
+Warteschlange ({count})|Warteschlange ({count})|Queue ({count})|File d'attente ({count})
+Vorherige Episode|Vorherige Folge|Previous episode|Épisode précédent
+10 Sekunden zurück|10 Sekundn zurück|Back 10 seconds|Reculer de 10 secondes
+30 Sekunden vor|30 Sekundn vor|Forward 30 seconds|Avancer de 30 secondes
+Nächste Episode|Nächste Folge|Next episode|Épisode suivant
+Sleep-Timer|Sleep-Timer|Sleep timer|Minuteur de veille
+{count} Minuten|{count} Minutn|{count} minutes|{count} minutes
+Sleep-Timer abbrechen|Sleep-Timer abbrechen|Cancel sleep timer|Annuler le minuteur de veille
+Abbrechen|Abbrechen|Cancel|Annuler
+„{title}“ und zugehörige Folgen wirklich aus PodFlow entfernen?|„{title}“ un die Folgen wirklich aus PodFlow rausnehm?|Really remove “{title}” and its episodes from PodFlow?|Voulez-vous vraiment supprimer « {title} » et ses épisodes de PodFlow ?
+„{title}“ entfernt.|„{title}“ is raus.|“{title}” removed.|« {title} » supprimé.
+„{title}“ aktualisiert.|„{title}“ is frisch.|“{title}” updated.|« {title} » actualisé.
+Aktualisierung fehlgeschlagen.|Aktualisierung is schiefgegangn.|Refresh failed.|Échec de l'actualisation.
+Feed geladen (Limit: {limit}).|Feed is geladen (Limit: {limit}).|Feed loaded (limit: {limit}).|Flux chargé (limite : {limit}).
+Feed konnte nicht geladen werden.|Feed konnt nich geladen werdn.|Could not load feed.|Impossible de charger le flux.
+{title} abonniert (Limit: {limit}).|{title} abonniert (Limit: {limit}).|Subscribed to {title} (limit: {limit}).|Abonnement à {title} (limite : {limit}).
+Abonnieren fehlgeschlagen.|Abonniern is schiefgegangn.|Subscription failed.|Échec de l'abonnement.
+Eigene Region (z. B. SN, Erzgebirge)|Eigene Region (z. B. SN, Erzgebirge)|Custom region (e.g. SN, Saxony)|Région personnalisée (ex. SN, Saxe)
+Setzen|Setzen|Apply|Définir
+Standard-Sortierung nach Erscheinungsdatum|Standard-Sortierung nach Erscheinungsdatum|Default order by release date|Tri par défaut par date de publication
+Episode nicht gefunden.|Folge nich gefundn.|Episode not found.|Épisode introuvable.
+Podcast nicht gefunden.|Podcast nich gefundn.|Podcast not found.|Podcast introuvable.
+Unbekanntes Datum|Unbekanntes Datum|Unknown date|Date inconnue
+Gerade eben|Grad eben|Just now|À l'instant
+Vor {count} Minuten|Vor {count} Minutn|{count} minutes ago|Il y a {count} minutes
+Vor {count} Stunden|Vor {count} Stundn|{count} hours ago|Il y a {count} heures
+In {count} Minuten|In {count} Minutn|In {count} minutes|Dans {count} minutes
+In {count} Stunden|In {count} Stundn|In {count} hours|Dans {count} heures
+In einer Stunde|In ener Stunde|In an hour|Dans une heure
+Gestern|Gestern|Yesterday|Hier
+Morgen|Morng|Tomorrow|Demain
+Vor {count} Tagen|Vor {count} Tagen|{count} days ago|Il y a {count} jours
+In {count} Tagen|In {count} Tagen|In {count} days|Dans {count} jours
+Vor einer Woche|Vor ener Woche|A week ago|Il y a une semaine
+Vor {count} Wochen|Vor {count} Wochen|{count} weeks ago|Il y a {count} semaines
+Vor einem Monat|Vor eenem Monat|A month ago|Il y a un mois
+Vor {count} Monaten|Vor {count} Monaten|{count} months ago|Il y a {count} mois
+Vor einem Jahr|Vor eenem Jahr|A year ago|Il y a un an
+Vor {count} Jahren|Vor {count} Jahren|{count} years ago|Il y a {count} ans
+Angehört|Angehört|Played|Écouté
+In Arbeit|In Arbeit|In progress|En cours
+Nicht angehört|Noch nich angehört|Not played|Non écouté
+Herunterladen|Runterladen|Download|Télécharger
+Wird geladen|Wird geladen|Downloading|Téléchargement en cours
+Offline entfernen|Offline entfernen|Remove download|Supprimer le téléchargement
+Wiedergabefortschritt|Wiedergabefortschritt|Playback progress|Progression de l'écoute
+Als ungehört markieren|Als ungehört markieren|Mark as unplayed|Marquer comme non écouté
+Als angehört markieren|Als angehört markieren|Mark as played|Marquer comme écouté
+Auf 50 % setzen|Auf 50 % setzen|Set to 50%|Définir à 50 %
+Shownotes|Shownotes|Show notes|Notes de l'épisode
+Für diese Episode sind keine Shownotes im Feed hinterlegt.|Für die Folge sin kee Shownotes im Feed drin.|No show notes are available in the feed for this episode.|Aucune note n'est disponible dans le flux pour cet épisode.
+Für diese Episode gibt es keine Audio-Datei.|Für die Folge gibts kee Audiodatei.|No audio file is available for this episode.|Aucun fichier audio n'est disponible pour cet épisode.
+Die Episode konnte nicht in die Warteschlange geladen werden.|Die Folge konnt nich in die Warteschlange geladen werdn.|The episode could not be added to the queue.|Impossible d'ajouter l'épisode à la file d'attente.
+Keine Episoden vorhanden.|Kee Folgen vorhanden.|No episodes available.|Aucun épisode disponible.
+1 Episode gesamt|1 Folge insgesamt|1 episode in total|1 épisode au total
+{count} Episoden gesamt|{count} Folgen insgesamt|{count} episodes in total|{count} épisodes au total
+Listen-Limit: {limit} (hier alle Folgen sichtbar)|Listen-Limit: {limit} (hier sin alle Folgen sichtbar)|Listening limit: {limit} (all episodes shown here)|Limite d'écoute : {limit} (tous les épisodes sont affichés ici)
+Limit: {limit}|Limit: {limit}|Limit: {limit}|Limite : {limit}
+Kein Limit|Kee Limit|No limit|Aucune limite
+1 Folge|1 Folge|1 episode|1 épisode
+{count} Folgen|{count} Folgen|{count} episodes|{count} épisodes
+{count} Episoden|{count} Folgen|{count} episodes|{count} épisodes
+Alle Episoden ({count})|Alle Folgen ({count})|All episodes ({count})|Tous les épisodes ({count})
+meist wöchentlich|meist wöchentlich|Usually weekly|Généralement chaque semaine
+etwa alle 2 Wochen|etwa alle 2 Wochen|About every 2 weeks|Environ toutes les 2 semaines
+etwa monatlich|etwa monatlich|About monthly|Environ une fois par mois
+unregelmäßig|unregelmäßig|Irregular|Irrégulier
