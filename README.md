@@ -7,8 +7,11 @@ A calm, privacy-focused cross-platform podcast player built with **Flutter**, **
 ## ✨ Features & Concept
 
 - **Calm, Distraction-Free Listening:** Focused playback and clean feed organization tailored for everyday listening.
-- **Privacy-First Local Storage:** Feeds, episodes, playback positions, favorites, and user settings are stored locally on the device without cloud lock-in.
-- **Episode Buckets & Organization:** Structured episode management across buckets (`newEpisodes`, `favorites`, `surprise`) as well as per-podcast episode limits and sorting options.
+- **Privacy-First Local Storage:** Feeds, episodes, playback positions, favorites and user settings are stored locally on the device without cloud lock-in.
+- **Local Network Data Sync** for multidevice scenarios
+- Optional Third Party Account Support: Youtube integration, storage providers for sync
+- Podcast search using large public databases
+- **Episode Buckets & Organization:** Structured episode management across buckets (`newEpisodes`, `favorites`) as well as per-podcast episode limits and sorting options.
 - **Localization & Personalization:** Configurable language, formality style, theme mode, seed color, and listener profile.
 
 ---
