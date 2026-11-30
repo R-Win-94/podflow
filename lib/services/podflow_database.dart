@@ -10,7 +10,11 @@ class PodFlowDatabase {
   static const String dbFileName = 'podflow.db';
   static const int dbVersion = 2;
 
+  final String? _databasePath;
+
   Database? _db;
+
+  PodFlowDatabase({String? databasePath}) : _databasePath = databasePath;
 
   Future<void> ensureInitialized() async {
     if (!kIsWeb &&
@@ -21,7 +25,7 @@ class PodFlowDatabase {
       databaseFactory = databaseFactoryFfi;
     }
 
-    if (!kIsWeb) {
+    if (!kIsWeb && _databasePath == null) {
       final supportDir = await getApplicationSupportDirectory();
       final dbDir = p.join(supportDir.path, 'databases');
       await databaseFactory.setDatabasesPath(dbDir);
@@ -32,9 +36,10 @@ class PodFlowDatabase {
     if (_db != null && _db!.isOpen) return _db!;
     await ensureInitialized();
 
-    final dbPath = kIsWeb
-        ? dbFileName
-        : p.join(await databaseFactory.getDatabasesPath(), dbFileName);
+    final dbPath = _databasePath ??
+        (kIsWeb
+            ? dbFileName
+            : p.join(await databaseFactory.getDatabasesPath(), dbFileName));
     debugPrint('[PodFlowDB] Opening database at: $dbPath');
 
     _db = await openDatabase(
@@ -144,11 +149,20 @@ class PodFlowDatabase {
 
   Future<void> upsertFeed(PodcastFeed feed) async {
     final db = await database;
-    await db.insert(
-      'feeds',
-      feed.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    final values = feed.toMap();
+    await db.transaction((txn) async {
+      await txn.insert(
+        'feeds',
+        values,
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+      await txn.update(
+        'feeds',
+        values,
+        where: 'id = ?',
+        whereArgs: [feed.id],
+      );
+    });
   }
 
   Future<void> deleteFeed(String feedId) async {
