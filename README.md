@@ -1,37 +1,37 @@
 # PodFlow
 
-[English](README.en.md) | Deutsch
+English | [Deutsch](README.de.md)
 
 > [!NOTE]
-> **PodFlow ist vibecoded:** Die App wurde im iterativen Dialog und mit KI-Unterstützung – unter anderem GitHub Copilot – entwickelt, getestet und geformt. Sie wächst Schritt für Schritt; die Roadmap zeigt, was erledigt ist und was noch ansteht.
+> **PodFlow is vibecoded:** It has been developed, tested, and shaped through an iterative dialogue with AI assistance, including GitHub Copilot. The project is growing step by step; the roadmap shows what is complete and what is still ahead.
 
-Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatus bleiben lokal auf deinem Gerät; für Feed-Abruf, Suche und Streaming braucht PodFlow eine Internetverbindung.
+A calm, privacy-focused podcast player. Feeds and playback state stay on your device; fetching feeds, searching, and streaming require an internet connection.
 
-## Was die App gerade schon kann
+## What the app can do today
 
-- **Feeds verwalten:** Podcasts per RSS- oder Atom-URL hinzufügen, abonnieren, aktualisieren, favorisieren und wieder entfernen.
-- **Podcasts entdecken:** Über die Apple-iTunes-Suche nach Podcasts suchen und Suchtreffer abonnieren.
-- **Folgen organisieren:** Neue, gespeicherte, teilweise gehörte und heruntergeladene Folgen anzeigen. Folgen lassen sich favorisieren oder in eine manuelle Überraschungsliste verschieben.
-- **Lokale Speicherung:** Feeds, Folgen, Einstellungen, Favoriten, Wiedergabefortschritt und Downloads werden lokal gespeichert. Beim Feed-Refresh bleiben der persönliche Status (`is_favorite`, Fortschritt, `is_completed` und Bucket) sowie vorhandene Downloadpfade erhalten.
-- **Audio abspielen:** Folgen streamen oder Downloads abspielen, Wiedergabe pausieren und fortsetzen, in einer Queue weiterschalten, springen und die Wiedergabegeschwindigkeit ändern. Der Fortschritt wird gespeichert; ein Sleep-Timer ist ebenfalls vorhanden.
-- **Offline hören:** Einzelne Folgen herunterladen und Downloads später wieder entfernen.
-- **Hintergrundwiedergabe:** Android und iOS sind für Medienbenachrichtigungen und Hintergrundsteuerung eingerichtet.
-- **Ansichten anpassen:** Akzentfarbe, Sprache (Deutsch, Säggssch, English (UK), Französisch), Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen.
-- **Plattformbasis:** Flutter mit einer Windows-Desktop-Implementierung für Audio und SQLite; außerdem sind plattformspezifische Integrationen für Android und iOS vorhanden.
+- **Manage feeds:** Add, subscribe to, refresh, favourite, and remove podcasts using RSS or Atom URLs.
+- **Discover podcasts:** Search Apple iTunes and subscribe to search results.
+- **Organise episodes:** Browse new, saved, in-progress, and downloaded episodes. Favourite episodes or move them to a manually curated Surprise List.
+- **Local storage:** Feeds, episodes, settings, favourites, playback progress, and downloads are stored locally. Feed refreshes preserve user state (`is_favorite`, progress, `is_completed`, and bucket) as well as existing download paths.
+- **Play audio:** Stream episodes or play downloads, pause and resume, move through a queue, skip, and adjust playback speed. Progress is saved, and a sleep timer is available.
+- **Listen offline:** Download individual episodes and remove downloads later.
+- **Background playback:** Android and iOS are configured for media notifications and background controls.
+- **Personalise the app:** Set the accent colour, language (German, Saxon (`Säggssch`), English (UK), French), formality (informal or formal address), region, sort order, and default or podcast-specific episode limits.
+- **Cross-platform foundation:** Flutter with a Windows desktop implementation for audio and SQLite, plus platform-specific integrations for Android and iOS.
 
-Die Überraschungsliste ist derzeit nur ein manuell befüllbarer Bucket. Eine zufällige Episodenauswahl passend zur Sprache der Nutzerinnen und Nutzer gibt es noch nicht. Cloud-Synchronisierung, Backup/Export und die Anbindung von Drittanbieter-Konten sind ebenfalls noch nicht implementiert.
+The Surprise List is currently just a manually populated bucket. Random episode selection based on the user's language is not available yet. Cloud sync, backup and export, and third-party account integrations are also not implemented.
 
-## Technik
+## Technology
 
 - **Framework:** Flutter
-- **Datenbank:** SQLite über `sqflite_common_ffi`
-- **Feed-Import:** `rss_dart` und `http` für RSS und Atom
-- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_background` und `audio_session`
-- **Lokale Dateien und Einstellungen:** `path_provider` und lokaler App-Speicher
+- **Database:** SQLite via `sqflite_common_ffi`
+- **Feed import:** `rss_dart` and `http` for RSS and Atom
+- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_background`, and `audio_session`
+- **Local files and settings:** `path_provider` and local app storage
 
-## Starten
+## Getting started
 
-Voraussetzung ist das Flutter SDK gemäß `pubspec.yaml`. Für einen Windows-Desktop-Build werden außerdem die Visual-Studio-Buildtools benötigt.
+You need the Flutter SDK version specified in `pubspec.yaml`. Windows desktop builds also require Visual Studio Build Tools.
 
 ```bash
 flutter pub get
@@ -40,23 +40,23 @@ flutter run -d windows
 
 ## Roadmap
 
-### Vor Release 1 / Release 1 – Erstes Release
+### Before Release 1 / Release 1 – First release
 
-- [x] Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
-- Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
-- Die aktuelle Überraschungsliste aus der Oberfläche ausblenden. Sie soll später die Basis für zufällige Episoden in der eingestellten Sprache bilden.
-- PodFlow als erstes Release veröffentlichen.
+- [x] Complete localization and fix incorrect or inconsistent translations.
+- Add an onboarding page for new users.
+- Hide the current Surprise List from the interface. It may later become the basis for random episodes in the user's language.
+- Publish PodFlow as the first release.
 
-### Release 2 – Zweites Release
+### Release 2 – Second release
 
-- Sicherungs- und Exportfunktion für lokal gespeicherte Daten ergänzen.
-- Zweites Release veröffentlichen.
+- Add backup and export for locally stored data.
+- Publish the second release.
 
-### Release 3 – Drittes Release
+### Release 3 – Third release
 
-- Netzwerk-Synchronisierung von Nutzerdaten implementieren.
-- Drittes Release veröffentlichen.
+- Implement network sync for user data.
+- Publish the third release.
 
-### Release 4 / Später
+### Release 4 / Later
 
-- Drittanbieter-Accounts als optionale Möglichkeit zur Synchronisierung integrieren.
+- Integrate third-party accounts as an optional way to sync.
