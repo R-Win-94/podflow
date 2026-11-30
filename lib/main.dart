@@ -1,6 +1,4 @@
-// lib/main.dart
 import 'package:material_ui/material_ui.dart';
-import 'l10n/strings.dart';
 import 'screens/home_screen.dart';
 import 'state/podflow_controller.dart';
 
@@ -22,7 +20,7 @@ class PodFlowApp extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final settings = controller.settings;
-        final strings = PodFlowStrings(settings.speechStyle);
+        final strings = controller.strings;
 
         return MaterialApp(
           title: strings.appTitle,

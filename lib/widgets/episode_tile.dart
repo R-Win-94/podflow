@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+import '../models/episode_item.dart';
+import '../state/podflow_controller.dart';
+
+class EpisodeTile extends StatelessWidget {
+  final EpisodeItem episode;
+  final PodFlowController controller;
+  final VoidCallback? onTap;
+  final VoidCallback onToggleFavorite;
+  final VoidCallback onMoveToSurprise;
+
+  const EpisodeTile({
+    super.key,
+    required this.episode,
+    required this.controller,
+    this.onTap,
+    required this.onToggleFavorite,
+    required this.onMoveToSurprise,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = controller.strings;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        onTap: onTap,
+        title: Text(
+          episode.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          [
+            episode.podcastName,
+            if (episode.durationLabel.isNotEmpty) episode.durationLabel,
+            if (episode.isCompleted) 'Angehört',
+            if (!episode.isCompleted && episode.positionSeconds > 0)
+              '${(episode.progressFraction * 100).round()}%',
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: strings.savedEpisodes,
+              icon: Icon(
+                episode.isFavorite ? Icons.bookmark : Icons.bookmark_border,
+              ),
+              onPressed: onToggleFavorite,
+            ),
+            IconButton(
+              tooltip: strings.surpriseList,
+              icon: const Icon(Icons.casino),
+              onPressed: onMoveToSurprise,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

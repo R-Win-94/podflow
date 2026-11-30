@@ -1,44 +1,249 @@
+import 'package:flutter/services.dart' show rootBundle;
 import '../models/app_settings.dart';
 
 class PodFlowStrings {
-  final SpeechStyle style;
+  final String language;
+  final FormalityStyle formality;
+  final String delimiter;
+  final List<String> availableLanguages;
+  final Map<String, Map<String, String>> _entriesByGermanKey;
 
-  const PodFlowStrings(this.style);
+  const PodFlowStrings({
+    required this.language,
+    required this.formality,
+    this.delimiter = '|',
+    this.availableLanguages = const ['Deutsch'],
+    Map<String, Map<String, String>> entriesByGermanKey = const {},
+  }) : _entriesByGermanKey = entriesByGermanKey;
+
+  bool get isSie => formality == FormalityStyle.formalSie;
+
+  static Future<PodFlowStrings> load({
+    required String language,
+    required FormalityStyle formality,
+    String assetPath = 'assets/l10n/translations.csv',
+    String? delimiter,
+  }) async {
+    try {
+      final raw = await rootBundle.loadString(assetPath);
+      return PodFlowStrings.fromCsv(
+        raw,
+        language: language,
+        formality: formality,
+        delimiter: delimiter,
+      );
+    } catch (_) {
+      return PodFlowStrings(
+        language: language,
+        formality: formality,
+        delimiter: delimiter ?? '|',
+      );
+    }
+  }
+
+  factory PodFlowStrings.fromCsv(
+    String csvContent, {
+    required String language,
+    required FormalityStyle formality,
+    String? delimiter,
+  }) {
+    final activeDelimiter = delimiter ?? _detectDelimiter(csvContent);
+    final rows = _parseRows(csvContent, activeDelimiter);
+    if (rows.isEmpty) {
+      return PodFlowStrings(
+        language: language,
+        formality: formality,
+        delimiter: activeDelimiter,
+      );
+    }
+
+    final headers = rows.first.map((h) => h.trim()).toList();
+    if (headers.isEmpty) {
+      return PodFlowStrings(
+        language: language,
+        formality: formality,
+        delimiter: activeDelimiter,
+      );
+    }
+
+    final languages = <String>[];
+    for (final header in headers) {
+      if (header.isNotEmpty && !languages.contains(header)) {
+        languages.add(header);
+      }
+    }
+    if (!languages.contains('Deutsch')) {
+      languages.insert(0, 'Deutsch');
+    }
+
+    final table = <String, Map<String, String>>{};
+    for (var r = 1; r < rows.length; r++) {
+      final row = rows[r];
+      if (row.isEmpty) continue;
+      final germanKey = row[0].trim();
+      if (germanKey.isEmpty) continue;
+
+      final byLang = <String, String>{};
+      for (var c = 0; c < headers.length && c < row.length; c++) {
+        final colName = headers[c].trim();
+        if (colName.isEmpty) continue;
+        byLang[colName] = row[c].trim();
+      }
+      byLang.putIfAbsent('Deutsch', () => germanKey);
+      table[germanKey] = byLang;
+    }
+
+    return PodFlowStrings(
+      language: language,
+      formality: formality,
+      delimiter: activeDelimiter,
+      availableLanguages: languages,
+      entriesByGermanKey: table,
+    );
+  }
+
+  PodFlowStrings withConfig({
+    required String language,
+    required FormalityStyle formality,
+  }) {
+    return PodFlowStrings(
+      language: language,
+      formality: formality,
+      delimiter: delimiter,
+      availableLanguages: availableLanguages,
+      entriesByGermanKey: _entriesByGermanKey,
+    );
+  }
+
+  String tr(String germanKey, {Map<String, String> params = const {}}) {
+    final row = _entriesByGermanKey[germanKey];
+    var text = germanKey;
+
+    if (row != null) {
+      final chosen = row[language];
+      if (chosen != null && chosen.isNotEmpty) {
+        text = chosen;
+      } else {
+        final fallbackGerman = row['Deutsch'];
+        if (fallbackGerman != null && fallbackGerman.isNotEmpty) {
+          text = fallbackGerman;
+        }
+      }
+    }
+
+    for (final entry in params.entries) {
+      text = text.replaceAll('{\${entry.key}}', entry.value);
+    }
+    return text;
+  }
+
+  static String _detectDelimiter(String content) {
+    final normalized = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final firstLine = normalized.split('\n').firstWhere(
+          (line) => line.trim().isNotEmpty,
+          orElse: () => '',
+        );
+    if (firstLine.contains('|')) return '|';
+    if (firstLine.contains(';')) return ';';
+    return ',';
+  }
+
+  static List<List<String>> _parseRows(String input, String delimiter) {
+    final normalized = input.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final rows = <List<String>>[];
+    var currentRow = <String>[];
+    var currentField = StringBuffer();
+    var inQuotes = false;
+
+    for (var i = 0; i < normalized.length; i++) {
+      final ch = normalized[i];
+      if (inQuotes) {
+        if (ch == '"') {
+          final nextIsQuote =
+              i + 1 < normalized.length && normalized[i + 1] == '"';
+          if (nextIsQuote) {
+            currentField.write('"');
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          currentField.write(ch);
+        }
+      } else {
+        if (ch == '"') {
+          inQuotes = true;
+        } else if (ch == delimiter) {
+          currentRow.add(currentField.toString());
+          currentField = StringBuffer();
+        } else if (ch == '\n') {
+          currentRow.add(currentField.toString());
+          currentField = StringBuffer();
+          final hasContent = currentRow.any((cell) => cell.trim().isNotEmpty);
+          if (hasContent) {
+            rows.add(currentRow);
+          }
+          currentRow = <String>[];
+        } else {
+          currentField.write(ch);
+        }
+      }
+    }
+
+    if (currentField.isNotEmpty || currentRow.isNotEmpty) {
+      currentRow.add(currentField.toString());
+      final hasContent = currentRow.any((cell) => cell.trim().isNotEmpty);
+      if (hasContent) {
+        rows.add(currentRow);
+      }
+    }
+
+    return rows;
+  }
 
   String get appTitle => 'PodFlow';
+  String get settings => tr('Einstellungen');
+  String get subscriptions => tr('Abos');
+  String get languageLabel => tr('Sprache');
+  String get formalityLabel => tr('Anrede');
+  String get regionLabel => tr('Region');
+  String get personalDuLabel => tr('Persönlich (Du)');
+  String get formalSieLabel => tr('Förmlich (Sie)');
+  String get accentColorLabel => tr('Akzentfarbe');
 
-  String get welcomeBanner => switch (style) {
-        SpeechStyle.informalDu => 'Willkommen zurück – deine Feeds sind bereit.',
-        SpeechStyle.formalSie => 'Willkommen zurück – Ihre Feeds stehen bereit.',
-        SpeechStyle.saxonyPreview => 'Nu gugge da – deine Feeds sind startklar.',
-      };
+  String get welcomeBanner => tr(
+        isSie
+            ? 'Willkommen bei PodFlow – Ihrem ruhigen, privaten Podcast-Bereich.'
+            : 'Willkommen bei PodFlow – deinem ruhigen, privaten Podcast-Bereich.',
+      );
 
-  String get newEpisodes => 'Neue Folgen';
-  String get favorites => 'Lieblinge';
-  String get surpriseList => 'Überraschungsliste';
-  String get chartsDe => 'Beliebt in DE';
-  String get chartsIntl => 'International';
-  String get discover => 'Entdecken';
-  String get settings => 'Einstellungen';
+  String get newEpisodes => tr('Neue Folgen');
+  String get savedEpisodes => tr('Gespeicherte Episoden');
+  String get favoriteShows => tr('Lieblingssendungen');
+  String get newFromFavoriteShows => tr('Neues von meinen Lieblingssendungen');
+  String get surpriseList => tr('Überraschungsliste');
+  String get discover => tr('Entdecken');
+  String chartsForRegion(String region) =>
+      tr('Beliebt in {region}', params: {'region': region});
+  String get chartsIntl => tr('International');
 
-  String get speechStyleLabel => switch (style) {
-        SpeechStyle.informalDu => 'Anrede (Du)',
-        SpeechStyle.formalSie => 'Anrede (Sie)',
-        SpeechStyle.saxonyPreview => 'Anrede (Sächsisch-Vorschau)',
-      };
+  String get defaultEpisodeLimitTitle => tr('Standard Episodenlimit pro Sendung');
 
-  String get accentColorLabel => switch (style) {
-        SpeechStyle.informalDu => 'Wähle deine Akzentfarbe',
-        SpeechStyle.formalSie => 'Wählen Sie Ihre Akzentfarbe',
-        SpeechStyle.saxonyPreview => 'Such dir ’ne schicke Farbe aus',
-      };
+  String get defaultEpisodeLimitHint => tr(
+        isSie
+            ? 'Legen Sie fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).'
+            : 'Leg fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).',
+      );
 
-  String get profileHint => switch (style) {
-        SpeechStyle.informalDu =>
-          'Aktives Hörerprofil: Du kannst alles entspannt anpassen, ohne zugespammt zu werden.',
-        SpeechStyle.formalSie =>
-          'Aktives Hörerprofil: Alle Optionen lassen sich übersichtlich und ohne störende Hinweise anpassen.',
-        SpeechStyle.saxonyPreview =>
-          'Profil aktiv: Nix drängt sich uff, alles bleibt übersichtlich.',
-      };
+  String get episodeLimitsTitle => tr('Episoden-Limit pro Podcast');
+
+  String get searchHint => tr(
+        'Einstellungen durchsuchen (z. B. Sprache, Du/Sie, Farbe, Limit)...',
+      );
+
+  String get noSearchResults => tr(
+        isSie
+            ? 'Es wurden keine passenden Einstellungen gefunden.'
+            : 'Keine passenden Einstellungen gefunden.',
+      );
 }

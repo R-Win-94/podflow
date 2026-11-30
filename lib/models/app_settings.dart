@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-enum SpeechStyle {
-  informalDu,
+enum FormalityStyle {
+  personalDu,
   formalSie,
-  saxonyPreview,
 }
 
 enum ListenerProfile {
@@ -13,46 +12,87 @@ enum ListenerProfile {
 }
 
 class PodFlowSettings {
-  final SpeechStyle speechStyle;
+  final String language;
+  final FormalityStyle formality;
+  final String regionCode;
   final ListenerProfile listenerProfile;
   final Color seedColor;
   final ThemeMode themeMode;
+  final int? defaultEpisodeLimit;
   final Map<String, int> episodeLimitsByPodcast;
+  final bool sortNewestFirst;
+  final List<String> favoriteFeedIds;
 
   const PodFlowSettings({
-    this.speechStyle = SpeechStyle.informalDu,
+    this.language = 'Deutsch',
+    this.formality = FormalityStyle.personalDu,
+    this.regionCode = 'DE',
     this.listenerProfile = ListenerProfile.standard,
     this.seedColor = const Color(0xFF1B8A5A),
     this.themeMode = ThemeMode.system,
+    this.defaultEpisodeLimit = 1,
     this.episodeLimitsByPodcast = const {},
+    this.sortNewestFirst = true,
+    this.favoriteFeedIds = const [],
   });
 
-  int? episodeLimitFor(String podcastKey) => episodeLimitsByPodcast[podcastKey];
+  static String defaultRegionForLanguage(String language) {
+    if (language == 'Säggssch') return 'SN';
+    if (language == 'English(UK)') return 'the UK';
+    if (language == 'Francais') return 'FR';
+    return 'DE';
+  }
+
+  int? episodeLimitFor(String podcastKey) =>
+      episodeLimitsByPodcast[podcastKey] ?? defaultEpisodeLimit;
+
+  bool hasCustomEpisodeLimit(String podcastKey) =>
+      episodeLimitsByPodcast.containsKey(podcastKey);
+
+  bool isFavoriteFeedId(String feedId) => favoriteFeedIds.contains(feedId);
 
   PodFlowSettings copyWith({
-    SpeechStyle? speechStyle,
+    String? language,
+    FormalityStyle? formality,
+    String? regionCode,
     ListenerProfile? listenerProfile,
     Color? seedColor,
     ThemeMode? themeMode,
+    int? defaultEpisodeLimit,
+    bool clearDefaultEpisodeLimit = false,
     Map<String, int>? episodeLimitsByPodcast,
+    bool? sortNewestFirst,
+    List<String>? favoriteFeedIds,
   }) {
     return PodFlowSettings(
-      speechStyle: speechStyle ?? this.speechStyle,
+      language: language ?? this.language,
+      formality: formality ?? this.formality,
+      regionCode: regionCode ?? this.regionCode,
       listenerProfile: listenerProfile ?? this.listenerProfile,
       seedColor: seedColor ?? this.seedColor,
       themeMode: themeMode ?? this.themeMode,
+      defaultEpisodeLimit: clearDefaultEpisodeLimit
+          ? null
+          : (defaultEpisodeLimit ?? this.defaultEpisodeLimit),
       episodeLimitsByPodcast:
           episodeLimitsByPodcast ?? this.episodeLimitsByPodcast,
+      sortNewestFirst: sortNewestFirst ?? this.sortNewestFirst,
+      favoriteFeedIds: favoriteFeedIds ?? this.favoriteFeedIds,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'speechStyle': speechStyle.name,
+      'language': language,
+      'formality': formality.name,
+      'regionCode': regionCode,
       'listenerProfile': listenerProfile.name,
       'seedColor': seedColor.toARGB32(),
       'themeMode': themeMode.name,
+      'defaultEpisodeLimit': defaultEpisodeLimit,
       'episodeLimitsByPodcast': episodeLimitsByPodcast,
+      'sortNewestFirst': sortNewestFirst,
+      'favoriteFeedIds': favoriteFeedIds,
     };
   }
 
@@ -68,11 +108,67 @@ class PodFlowSettings {
       }
     }
 
+    int? parsedDefaultLimit = 1;
+    if (json.containsKey('defaultEpisodeLimit')) {
+      final rawDefault = json['defaultEpisodeLimit'];
+      if (rawDefault == null) {
+        parsedDefaultLimit = null;
+      } else if (rawDefault is int && rawDefault > 0) {
+        parsedDefaultLimit = rawDefault;
+      }
+    }
+
+    String parsedLanguage = 'Deutsch';
+    final rawLang = json['language'] ?? json['speechStyle'];
+    if (rawLang is String && rawLang.trim().isNotEmpty) {
+      switch (rawLang) {
+        case 'german':
+        case 'informalDu':
+        case 'formalSie':
+          parsedLanguage = 'Deutsch';
+          break;
+        case 'english':
+          parsedLanguage = 'English(UK)';
+          break;
+        case 'saxony':
+        case 'saxonyPreview':
+          parsedLanguage = 'Säggssch';
+          break;
+        default:
+          parsedLanguage = rawLang.trim();
+      }
+    }
+
+    FormalityStyle parsedFormality = FormalityStyle.values.firstWhere(
+      (e) => e.name == json['formality'],
+      orElse: () => FormalityStyle.personalDu,
+    );
+    if (json['formality'] == null && json['speechStyle'] == 'formalSie') {
+      parsedFormality = FormalityStyle.formalSie;
+    }
+
+    final rawRegion = json['regionCode'];
+    final parsedRegion = (rawRegion is String && rawRegion.trim().isNotEmpty)
+        ? rawRegion.trim()
+        : defaultRegionForLanguage(parsedLanguage);
+
+    final parsedSortNewestFirst =
+        json['sortNewestFirst'] is bool ? json['sortNewestFirst'] as bool : true;
+
+    final rawFavFeeds = json['favoriteFeedIds'];
+    final parsedFavFeeds = <String>[];
+    if (rawFavFeeds is List) {
+      for (final id in rawFavFeeds) {
+        if (id is String && id.trim().isNotEmpty && !parsedFavFeeds.contains(id)) {
+          parsedFavFeeds.add(id.trim());
+        }
+      }
+    }
+
     return PodFlowSettings(
-      speechStyle: SpeechStyle.values.firstWhere(
-        (e) => e.name == json['speechStyle'],
-        orElse: () => SpeechStyle.informalDu,
-      ),
+      language: parsedLanguage,
+      formality: parsedFormality,
+      regionCode: parsedRegion,
       listenerProfile: ListenerProfile.values.firstWhere(
         (e) => e.name == json['listenerProfile'],
         orElse: () => ListenerProfile.standard,
@@ -84,7 +180,10 @@ class PodFlowSettings {
         (e) => e.name == json['themeMode'],
         orElse: () => ThemeMode.system,
       ),
+      defaultEpisodeLimit: parsedDefaultLimit,
       episodeLimitsByPodcast: parsedLimits,
+      sortNewestFirst: parsedSortNewestFirst,
+      favoriteFeedIds: parsedFavFeeds,
     );
   }
 }

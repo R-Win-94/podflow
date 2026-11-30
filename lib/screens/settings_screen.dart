@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../l10n/strings.dart';
 import '../models/app_settings.dart';
 import '../state/podflow_controller.dart';
 
@@ -14,8 +13,18 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final TextEditingController _customPodcastController = TextEditingController();
+  final TextEditingController _customRegionController = TextEditingController();
   String _query = '';
+
+  static const List<String> regionPresets = [
+    'SN',
+    'DE',
+    'the UK',
+    'AT',
+    'CH',
+    'FR',
+    'US',
+  ];
 
   static const List<Color> presetColors = [
     Color(0xFF1B8A5A), // Waldgrün
@@ -26,16 +35,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color(0xFF9E3B33), // Rostrot
   ];
 
-  static const List<String> samplePodcasts = [
-    'Tech & Tüftelei',
-    'Erzgebirge & Geschichte',
-    'Späte Runde Audio',
-  ];
-
   @override
   void dispose() {
     _searchController.dispose();
-    _customPodcastController.dispose();
+    _customRegionController.dispose();
     super.dispose();
   }
 
@@ -45,41 +48,75 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return terms.any((t) => t.toLowerCase().contains(q));
   }
 
+  String _limitLabel(int? limit) {
+    if (limit == null) return 'Kein Limit';
+    if (limit == 1) return '1 Folge';
+    return '$limit Folgen';
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
         final settings = widget.controller.settings;
-        final strings = PodFlowStrings(settings.speechStyle);
+        final strings = widget.controller.strings;
 
-        final showSpeech = _matches([
-          'anrede',
+        final showLanguageAndFormality = _matches([
           'sprache',
+          'language',
+          'mundart',
+          'anrede',
           'du',
           'sie',
-          'sächsisch',
-          'dialekt',
-          strings.speechStyleLabel,
+          'persönlich',
+          'förmlich',
+          'region',
+          'gebiet',
+          'sachsen',
+          'sn',
+          'de',
+          'uk',
+          ...strings.availableLanguages,
+          ...regionPresets,
+          settings.regionCode,
+          strings.languageLabel,
+          strings.formalityLabel,
+          strings.regionLabel,
         ]);
 
         final showColor = _matches([
           'farbe',
           'akzent',
+          'color',
           'design',
           'theme',
           'material',
           strings.accentColorLabel,
         ]);
 
-        final showLimits = _matches([
+        final showDefaultLimit = _matches([
+          'standard',
           'episoden',
+          'episodenlimit',
           'limit',
           'folgen',
+          'episodes',
+          'sendung',
           'podcast',
           'speicher',
-          ...samplePodcasts,
-          ...settings.episodeLimitsByPodcast.keys,
+          strings.defaultEpisodeLimitTitle,
+          strings.defaultEpisodeLimitHint,
+        ]);
+
+        final showSortOrder = _matches([
+          'sortierung',
+          'reihenfolge',
+          'datum',
+          'erscheinungsdatum',
+          'neu',
+          'alt',
+          'sort',
         ]);
 
         return Scaffold(
@@ -93,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 controller: _searchController,
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
-                  hintText: 'Einstellungen durchsuchen (z. B. Du, Farbe, Limit)...',
+                  hintText: strings.searchHint,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _query.isEmpty
                       ? null
@@ -108,8 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              if (showSpeech)
+              if (showLanguageAndFormality)
                 Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
@@ -118,35 +154,104 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          strings.speechStyleLabel,
+                          strings.languageLabel,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 10),
-                        SegmentedButton<SpeechStyle>(
-                          segments: const [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: strings.availableLanguages.map((lang) {
+                            final selected = settings.language == lang;
+                            return ChoiceChip(
+                              label: Text(lang),
+                              selected: selected,
+                              onSelected: (_) {
+                                widget.controller.setLanguage(lang);
+                              },
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          strings.formalityLabel,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 10),
+                        SegmentedButton<FormalityStyle>(
+                          segments: [
                             ButtonSegment(
-                              value: SpeechStyle.informalDu,
-                              label: Text('Du'),
+                              value: FormalityStyle.personalDu,
+                              label: Text(strings.personalDuLabel),
                             ),
                             ButtonSegment(
-                              value: SpeechStyle.formalSie,
-                              label: Text('Sie'),
-                            ),
-                            ButtonSegment(
-                              value: SpeechStyle.saxonyPreview,
-                              label: Text('Sächsisch'),
+                              value: FormalityStyle.formalSie,
+                              label: Text(strings.formalSieLabel),
                             ),
                           ],
-                          selected: {settings.speechStyle},
+                          selected: {settings.formality},
                           onSelectionChanged: (selection) {
-                            widget.controller.setSpeechStyle(selection.first);
+                            widget.controller.setFormality(selection.first);
                           },
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          strings.regionLabel,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ...regionPresets.map((region) {
+                              final selected = settings.regionCode == region;
+                              return ChoiceChip(
+                                label: Text(region),
+                                selected: selected,
+                                onSelected: (_) {
+                                  widget.controller.setRegionCode(region);
+                                },
+                              );
+                            }),
+                            if (!regionPresets.contains(settings.regionCode))
+                              ChoiceChip(
+                                label: Text(settings.regionCode),
+                                selected: true,
+                                onSelected: (_) {},
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _customRegionController,
+                                decoration: const InputDecoration(
+                                  labelText:
+                                      'Eigene Region (z. B. SN, Erzgebirge)',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                              onPressed: () {
+                                final custom =
+                                    _customRegionController.text.trim();
+                                if (custom.isEmpty) return;
+                                widget.controller.setRegionCode(custom);
+                                _customRegionController.clear();
+                              },
+                              child: const Text('Setzen'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ),
-
               if (showColor)
                 Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -165,7 +270,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           runSpacing: 12,
                           children: presetColors.map((color) {
                             final isSelected =
-                                settings.seedColor.toARGB32() == color.toARGB32();
+                                settings.seedColor.toARGB32() ==
+                                    color.toARGB32();
                             return InkWell(
                               borderRadius: BorderRadius.circular(999),
                               onTap: () => widget.controller.setSeedColor(color),
@@ -199,8 +305,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
-
-              if (showLimits)
+              if (showSortOrder)
                 Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
@@ -209,50 +314,75 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Episoden-Limit pro Podcast',
+                          'Standard-Sortierung nach Erscheinungsdatum',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Legt fest, wie viele Folgen pro Podcast maximal behalten werden (ohne Limit = unbegrenzt).',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 12),
-                        ..._buildPodcastLimitRows(context, settings),
-                        const Divider(height: 24),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _customPodcastController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Weiteren Podcast-Namen hinzufügen',
-                                  border: OutlineInputBorder(),
-                                ),
-                              ),
+                        const SizedBox(height: 10),
+                        SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment<bool>(
+                              value: true,
+                              label: Text('Neu zuerst'),
                             ),
-                            const SizedBox(width: 8),
-                            FilledButton(
-                              onPressed: () {
-                                final name = _customPodcastController.text.trim();
-                                if (name.isEmpty) return;
-                                widget.controller.setEpisodeLimit(name, 3);
-                                _customPodcastController.clear();
-                              },
-                              child: const Text('Limit (3)'),
+                            ButtonSegment<bool>(
+                              value: false,
+                              label: Text('Alt zuerst'),
                             ),
                           ],
+                          selected: {settings.sortNewestFirst},
+                          onSelectionChanged: (sel) {
+                            widget.controller.setSortNewestFirst(sel.first);
+                          },
                         ),
                       ],
                     ),
                   ),
                 ),
-
-              if (!showSpeech && !showColor && !showLimits)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
+              if (showDefaultLimit)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.defaultEpisodeLimitTitle,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          strings.defaultEpisodeLimitHint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [null, 1, 3, 5, 10].map((choice) {
+                            final selected =
+                                settings.defaultEpisodeLimit == choice;
+                            return ChoiceChip(
+                              label: Text(_limitLabel(choice)),
+                              selected: selected,
+                              onSelected: (_) {
+                                widget.controller.setDefaultEpisodeLimit(choice);
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (!showLanguageAndFormality &&
+                  !showColor &&
+                  !showSortOrder &&
+                  !showDefaultLimit)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
-                    child: Text('Keine passenden Einstellungen gefunden.'),
+                    child: Text(strings.noSearchResults),
                   ),
                 ),
             ],
@@ -260,43 +390,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       },
     );
-  }
-
-  List<Widget> _buildPodcastLimitRows(
-    BuildContext context,
-    PodFlowSettings settings,
-  ) {
-    final keys = <String>{
-      ...samplePodcasts,
-      ...settings.episodeLimitsByPodcast.keys,
-    }.toList();
-
-    return keys.map((podcast) {
-      final currentLimit = settings.episodeLimitFor(podcast);
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(podcast),
-        subtitle: Text(
-          currentLimit == null
-              ? 'Aktuell: Kein Limit'
-              : 'Aktuell: max. $currentLimit Folgen',
-        ),
-        trailing: PopupMenuButton<int?>(
-          tooltip: 'Limit festlegen',
-          initialValue: currentLimit,
-          onSelected: (value) => widget.controller.setEpisodeLimit(podcast, value),
-          itemBuilder: (context) => const [
-            PopupMenuItem<int?>(value: null, child: Text('Kein Limit')),
-            PopupMenuItem<int?>(value: 1, child: Text('1 Folge')),
-            PopupMenuItem<int?>(value: 3, child: Text('3 Folgen')),
-            PopupMenuItem<int?>(value: 5, child: Text('5 Folgen')),
-            PopupMenuItem<int?>(value: 10, child: Text('10 Folgen')),
-          ],
-          child: Chip(
-            label: Text(currentLimit == null ? 'Offen' : '$currentLimit Folgen'),
-          ),
-        ),
-      );
-    }).toList();
   }
 }
