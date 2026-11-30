@@ -23,18 +23,6 @@ A calm, privacy-focused cross-platform podcast player built with **Flutter**, **
 
 ---
 
-## 📁 Project Structure (Overview)
-
-```text
-lib/
-├── l10n/                  # Localized strings & formality support
-├── models/                # EpisodeItem, PodcastFeed, PodFlowSettings
-├── screens/               # Home, Discover, Subscriptions, Podcast & Episode Details
-├── services/              # PodFlowDatabase, RssFeedService, SettingsStorage
-└── state/                 # PodFlowController (ChangeNotifier)
-```
-
----
 
 ## 🚀 Getting Started
 
