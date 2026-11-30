@@ -1,5 +1,7 @@
 # PodFlow
 
+[English](README.en.md) | Deutsch
+
 > [!NOTE]
 > **PodFlow ist vibecoded:** Die App wurde im iterativen Dialog und mit KI-Unterstützung – unter anderem GitHub Copilot – entwickelt, getestet und geformt. Sie wächst Schritt für Schritt; die Roadmap zeigt, was erledigt ist und was noch ansteht.
 
