@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.podflow" "\0"
-            VALUE "FileDescription", "podflow" "\0"
+            VALUE "CompanyName", "PodFlow" "\0"
+            VALUE "FileDescription", "PodFlow" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "podflow" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.podflow. All rights reserved." "\0"
+            VALUE "InternalName", "PodFlow" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 PodFlow. All rights reserved." "\0"
             VALUE "OriginalFilename", "podflow.exe" "\0"
-            VALUE "ProductName", "podflow" "\0"
+            VALUE "ProductName", "PodFlow" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

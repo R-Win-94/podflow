@@ -17,8 +17,9 @@ A calm, privacy-focused podcast player. Feeds and playback state stay on your de
 - **Play audio:** Stream episodes or play downloads, pause and resume, move through a queue, skip, and adjust playback speed. Progress is saved, and a sleep timer is available.
 - **Listen offline:** Download individual episodes and remove downloads later.
 - **Background playback:** Android and iOS are configured for media notifications and background controls.
+- **Linux audio:** Linux desktop playback uses `just_audio_media_kit` and the bundled Media Kit libraries.
 - **Personalise the app:** Set the accent colour, language (German, Saxon (`Säggssch`), English (UK), French), formality (informal or formal address), region, sort order, and default or podcast-specific episode limits. Configure or disable the Surprise List by topic, additional podcast languages, and number of podcasts (1–50, default 3).
-- **Cross-platform foundation:** Flutter with a Windows desktop implementation for audio and SQLite, plus platform-specific integrations for Android and iOS.
+- **Cross-platform foundation:** Flutter desktop builds for Windows, Linux, and macOS, plus platform-specific integrations for Android, iOS, and iPadOS.
 
 When refreshed, the Surprise List finds random podcasts matching the selected topics in the primary and additional languages, showing each podcast's latest episode. These discovered podcasts do not appear as regular subscriptions. Cloud sync, backup and export, and third-party account integrations are also not implemented.
 
@@ -27,8 +28,12 @@ When refreshed, the Surprise List finds random podcasts matching the selected to
 - **Framework:** Flutter
 - **Database:** SQLite via `sqflite_common_ffi`
 - **Feed import:** `rss_dart` and `http` for RSS and Atom
-- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_background`, and `audio_session`
+- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_media_kit`, `media_kit_libs_linux`, `just_audio_background`, and `audio_session`
 - **Local files and settings:** `path_provider` and local app storage
+
+## Release builds
+
+The initial GitHub release includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. Android, macOS, iOS, and iPadOS builds are deferred until their signing secrets and certificates are available. See [docs/release.md](docs/release.md) for details.
 
 ## Getting started
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -16,6 +17,9 @@ void main() async {
       androidNotificationChannelName: 'PodFlow Wiedergabe',
       androidNotificationOngoing: true,
     );
+  }
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux) {
+    JustAudioMediaKit.ensureInitialized(linux: true, windows: false);
   }
   final controller = PodFlowController();
   await controller.init();

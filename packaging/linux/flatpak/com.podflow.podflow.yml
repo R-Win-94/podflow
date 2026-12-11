@@ -1,0 +1,22 @@
+app-id: com.podflow.podflow
+runtime: org.gnome.Platform
+runtime-version: "49"
+sdk: org.gnome.Sdk
+command: podflow
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+modules:
+  - name: podflow
+    buildsystem: simple
+    build-commands:
+      - install -d /app/bin /app/share/applications /app/share/icons/hicolor/scalable/apps
+      - cp -a . /app/bin/
+      - install -m 644 share/applications/com.podflow.podflow.desktop /app/share/applications/com.podflow.podflow.desktop
+      - install -m 644 share/icons/hicolor/scalable/apps/com.podflow.podflow.svg /app/share/icons/hicolor/scalable/apps/com.podflow.podflow.svg
+    sources:
+      - type: dir
+        path: bundle

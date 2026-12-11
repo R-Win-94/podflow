@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PodFlow
+GenericName=Podcast Player
+Comment=Listen to and discover podcasts
+Exec=podflow
+Icon=com.podflow.podflow
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=podflow

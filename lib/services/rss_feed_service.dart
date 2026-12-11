@@ -69,7 +69,7 @@ class RssFeedService {
             : uri.host;
         final feedArtwork = _cleanUrl(atom.icon ?? atom.logo);
         final feedDescription = _stripHtml(atom.subtitle ?? '');
-        final items = atom.items ?? const <AtomItem>[];
+        final items = atom.items;
         final episodes = <EpisodeItem>[];
 
         for (var i = 0; i < items.length; i++) {
@@ -139,7 +139,7 @@ class RssFeedService {
     final feedDescription = _stripHtml(
       rss.description ?? rss.itunes?.summary ?? '',
     );
-    final items = rss.items ?? const <RssItem>[];
+    final items = rss.items;
     final episodes = <EpisodeItem>[];
 
     for (var i = 0; i < items.length; i++) {

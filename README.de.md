@@ -18,7 +18,8 @@ Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatu
 - **Offline hören:** Einzelne Folgen herunterladen und Downloads später wieder entfernen.
 - **Hintergrundwiedergabe:** Android und iOS sind für Medienbenachrichtigungen und Hintergrundsteuerung eingerichtet.
 - **Ansichten anpassen:** Akzentfarbe, Sprache (Deutsch, Säggssch, English (UK), Französisch), Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen. Die Überraschungsliste kann deaktiviert und nach Themen, zusätzlichen Podcast-Sprachen und der gewünschten Anzahl (1–50, Standard: 3) konfiguriert werden.
-- **Plattformbasis:** Flutter mit einer Windows-Desktop-Implementierung für Audio und SQLite; außerdem sind plattformspezifische Integrationen für Android und iOS vorhanden.
+- **Linux-Audio:** Die Linux-Wiedergabe nutzt `just_audio_media_kit` und die Media-Kit-Bibliotheken.
+- **Plattformbasis:** Flutter-Desktop-Builds für Windows, Linux und macOS sowie plattformspezifische Integrationen für Android, iOS und iPadOS.
 
 Die Überraschungsliste sucht bei einer Aktualisierung zufällige Podcasts zu den eingestellten Themen in der Haupt- und den gewählten Zusatzsprachen und zeigt jeweils deren neueste Episode. Diese automatisch entdeckten Podcasts erscheinen nicht als normale Abonnements. Cloud-Synchronisierung, Backup/Export und die Anbindung von Drittanbieter-Konten sind ebenfalls noch nicht implementiert.
 
@@ -27,7 +28,7 @@ Die Überraschungsliste sucht bei einer Aktualisierung zufällige Podcasts zu de
 - **Framework:** Flutter
 - **Datenbank:** SQLite über `sqflite_common_ffi`
 - **Feed-Import:** `rss_dart` und `http` für RSS und Atom
-- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_background` und `audio_session`
+- **Audio:** `just_audio`, `just_audio_windows`, `just_audio_media_kit`, `media_kit_libs_linux`, `just_audio_background` und `audio_session`
 - **Lokale Dateien und Einstellungen:** `path_provider` und lokaler App-Speicher
 
 ## Starten
@@ -38,6 +39,10 @@ Voraussetzung ist das Flutter SDK gemäß `pubspec.yaml`. Für einen Windows-Des
 flutter pub get
 flutter run -d windows
 ```
+
+## Release-Builds
+
+Das erste GitHub-Release enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Android-, macOS-, iOS- und iPadOS-Builds werden zurückgestellt, bis die erforderlichen Signierungs-Secrets und Zertifikate verfügbar sind. Details stehen in der [Release-Anleitung](docs/release.md).
 
 ## Roadmap
 
