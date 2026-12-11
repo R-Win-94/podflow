@@ -24,6 +24,7 @@ HERE="$(dirname "$(readlink -f "$0")")"
 exec "$HERE/usr/bin/podflow" "$@"
 EOF
 chmod +x "$appdir/AppRun"
+chmod -R a+rX "$appdir"
 
 mkdir -p "$(dirname "$output_file")"
 ARCH="$appimage_arch" "$appimagetool" --appimage-extract-and-run "$appdir" "$output_file"
