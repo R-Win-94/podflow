@@ -9,17 +9,18 @@ A calm, privacy-focused podcast player. Feeds and playback state stay on your de
 
 ## What the app can do today
 
-- **Manage feeds:** Add, subscribe to, refresh, favourite, and remove podcasts using RSS or Atom URLs.
+- **Manage feeds:** Add, subscribe to, refresh, favourite, and remove podcasts using RSS or Atom URLs. Podcast details provide subscribe and unsubscribe controls, and episode details link back to their podcast.
 - **Discover podcasts:** Search Apple iTunes and subscribe to search results.
-- **Organise episodes:** Browse new, saved, in-progress, and downloaded episodes. Favourite episodes or move them to a manually curated Surprise List.
+- **Organise episodes:** Browse new, saved, in-progress, and downloaded episodes. Mark in-progress episodes as played, and play a whole home section as a queue in the selected sort order.
 - **Local storage:** Feeds, episodes, settings, favourites, playback progress, and downloads are stored locally. Feed refreshes preserve user state (`is_favorite`, progress, `is_completed`, and bucket) as well as existing download paths.
+- **First run and data controls:** A guided onboarding appears for an empty library. An advanced settings section can remove all local user data.
 - **Play audio:** Stream episodes or play downloads, pause and resume, move through a queue, skip, and adjust playback speed. Progress is saved, and a sleep timer is available.
 - **Listen offline:** Download individual episodes and remove downloads later.
 - **Background playback:** Android and iOS are configured for media notifications and background controls.
-- **Personalise the app:** Set the accent colour, language (German, Saxon (`Säggssch`), English (UK), French), formality (informal or formal address), region, sort order, and default or podcast-specific episode limits.
+- **Personalise the app:** Set the accent colour, language (German, Saxon (`Säggssch`), English (UK), French), formality (informal or formal address), region, sort order, and default or podcast-specific episode limits. Configure or disable the Surprise List by topic, additional podcast languages, and number of podcasts (1–50, default 3).
 - **Cross-platform foundation:** Flutter with a Windows desktop implementation for audio and SQLite, plus platform-specific integrations for Android and iOS.
 
-The Surprise List is currently just a manually populated bucket. Random episode selection based on the user's language is not available yet. Cloud sync, backup and export, and third-party account integrations are also not implemented.
+When refreshed, the Surprise List finds random podcasts matching the selected topics in the primary and additional languages, showing each podcast's latest episode. These discovered podcasts do not appear as regular subscriptions. Cloud sync, backup and export, and third-party account integrations are also not implemented.
 
 ## Technology
 
@@ -43,8 +44,8 @@ flutter run -d windows
 ### Before Release 1 / Release 1 – First release
 
 - [x] Complete localization and fix incorrect or inconsistent translations.
-- Add an onboarding page for new users.
-- Hide the current Surprise List from the interface. It may later become the basis for random episodes in the user's language.
+- [x] Add an onboarding page for new users.
+- [x] Make the Surprise List configurable by topic, language, and podcast count.
 - Publish PodFlow as the first release.
 
 ### Release 2 – Second release

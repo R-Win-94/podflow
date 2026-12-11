@@ -114,4 +114,21 @@ void main() {
     ).list().toList();
     expect(files, isEmpty);
   });
+
+  test('deletes the complete app download directory', () async {
+    final service = EpisodeDownloadService(directory: tempDirectory);
+    downloadService = service;
+    final downloadDirectory = Directory(
+      '${tempDirectory.path}${Platform.pathSeparator}downloads',
+    );
+    await downloadDirectory.create();
+    final file = File(
+      '${downloadDirectory.path}${Platform.pathSeparator}saved.mp3',
+    );
+    await file.writeAsBytes([1, 2, 3]);
+
+    await service.deleteAllDownloads();
+
+    expect(await downloadDirectory.exists(), isFalse);
+  });
 }

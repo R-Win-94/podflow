@@ -21,16 +21,81 @@ class PodcastDetailScreen extends StatefulWidget {
 class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
   bool? _localNewestFirst;
 
+  Future<void> _toggleSubscription(PodcastFeed feed) async {
+    final strings = widget.controller.strings;
+    if (feed.isSurprise) {
+      final added = await widget.controller.addOrRefreshFeed(feed.feedUrl);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? strings.tr(
+                    '{title} abonniert.',
+                    params: {'title': feed.title},
+                  )
+                : (widget.controller.lastFeedError ??
+                    strings.tr('Abonnieren fehlgeschlagen.')),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.tr('Abo beenden')),
+        content: Text(
+          strings.tr(
+            '„{title}“ und zugehörige Folgen wirklich aus PodFlow entfernen?',
+            params: {'title': feed.title},
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.tr('Abbrechen')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.tr('Abo beenden')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await widget.controller.deleteFeed(feed.id);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+      return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          strings.tr(
+            'Abo für „{title}“ beendet.',
+            params: {'title': feed.title},
+          ),
+        ),
+      ),
+    );
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
         final strings = widget.controller.strings;
-        final feed = widget.controller.feeds.cast<PodcastFeed?>().firstWhere(
-              (f) => f?.id == widget.feedId,
-              orElse: () => null,
-            );
+        final feed = widget.controller.feedById(widget.feedId);
 
         if (feed == null) {
           return Scaffold(
@@ -53,20 +118,23 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
           appBar: AppBar(
             title: Text(feed.title),
             actions: [
-              IconButton(
-                tooltip: strings.favoriteShows,
-                icon: Icon(
-                  isFavShow ? Icons.favorite : Icons.favorite_border,
+              if (!feed.isSurprise) ...[
+                IconButton(
+                  tooltip: strings.favoriteShows,
+                  icon: Icon(
+                    isFavShow ? Icons.favorite : Icons.favorite_border,
+                  ),
+                  onPressed: () =>
+                      widget.controller.toggleFavoriteFeed(feed.id),
                 ),
-                onPressed: () => widget.controller.toggleFavoriteFeed(feed.id),
-              ),
-              IconButton(
-                tooltip: strings.tr('Feed aktualisieren'),
-                icon: const Icon(Icons.refresh),
-                onPressed: widget.controller.isSyncingFeeds
-                    ? null
-                    : () => widget.controller.refreshSingleFeed(feed.id),
-              ),
+                IconButton(
+                  tooltip: strings.tr('Feed aktualisieren'),
+                  icon: const Icon(Icons.refresh),
+                  onPressed: widget.controller.isSyncingFeeds
+                      ? null
+                      : () => widget.controller.refreshSingleFeed(feed.id),
+                ),
+              ],
             ],
           ),
           bottomNavigationBar: NowPlayingBar(controller: widget.controller),
@@ -148,6 +216,22 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: widget.controller.isSyncingFeeds
+                            ? null
+                            : () => _toggleSubscription(feed),
+                        icon: Icon(
+                          feed.isSurprise
+                              ? Icons.add
+                              : Icons.remove_circle_outline,
+                        ),
+                        label: Text(
+                          strings.tr(
+                            feed.isSurprise ? 'Abonnieren' : 'Abo beenden',
+                          ),
+                        ),
                       ),
                       if (feed.description.trim().isNotEmpty) ...[
                         const SizedBox(height: 12),

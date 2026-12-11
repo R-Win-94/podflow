@@ -107,6 +107,14 @@ class EpisodeDownloadService {
     }
   }
 
+  Future<void> deleteAllDownloads() async {
+    final directory = _directory ?? await getApplicationSupportDirectory();
+    final downloadDirectory = Directory(p.join(directory.path, 'downloads'));
+    if (await downloadDirectory.exists()) {
+      await downloadDirectory.delete(recursive: true);
+    }
+  }
+
   void dispose() {
     _client.close();
   }

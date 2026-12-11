@@ -34,6 +34,16 @@ Standard Episodenlimit pro Sendung|Standard Episodenlimit pro Sendung|Default ep
 Leg fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).|Leg fest, wie viele Folgen pro Sendung standardmäßig dableiben sollen (ohne Limit = unbegrenzt).|Choose how many episodes to keep per show by default (none means unlimited).|Indiquez combien d'épisodes conserver par défaut par émission (sans limite = illimité).
 Legen Sie fest, wie viele Folgen pro Sendung standardmäßig behalten werden (ohne Limit = unbegrenzt).|Legn Se fest, wie viele Folgen pro Sendung standardmäßig dableiben sollen (ohne Limit = unbegrenzt).|Choose how many episodes to keep per show by default (none means unlimited).|Choisissez combien d'épisodes conserver par défaut par émission (aucune limite = illimité).
 Episoden-Limit pro Podcast|Episoden-Limit pro Podcast|Episode limits per podcast|Limite d'épisodes par podcast
+Themen und Genres|Themen un Genres|Topics and genres|Thèmes et genres
+Thema hinzufügen|Thema hinzufügen|Add a topic|Ajouter un thème
+Hinzufügen|Dazutun|Add|Ajouter
+z. B. Wissenschaft, Geschichte|z. B. Wissenschaft, Geschichte|e.g. science, history|ex. sciences, histoire
+Weitere Podcast-Sprachen|Weitere Podcast-Sprachen|Additional podcast languages|Autres langues de podcast
+Anzahl zufälliger Podcasts (1–50)|Anzahl zufälliger Podcasts (1–50)|Number of random podcasts (1–50)|Nombre de podcasts aléatoires (1–50)
+Standard: 3. Mit Enter bestätigen.|Standard: 3. Mit Enter bestätigen.|Default: 3. Press Enter to apply.|Par défaut : 3. Appuyez sur Entrée pour appliquer.
+Zufällige Podcasts passend zu deinen Themen und Sprachen anzeigen.|Zufällige Podcasts passend zu deinen Themen und Sprachen anzeigen.|Show random podcasts matching your topics and languages.|Afficher des podcasts aléatoires correspondant à vos thèmes et langues.
+Lege in den Einstellungen Themen für die Überraschungsliste fest.|Leg in de Einstellungen Themen für de Überraschungsliste fest.|Set topics for the surprise list in Settings.|Définissez des thèmes pour la liste surprise dans les paramètres.
+Keine passenden Podcasts gefunden. Aktualisiere die Liste später erneut.|Kee passenden Podcasts gefundn. Aktualisier de Liste später nochmal.|No matching podcasts found. Try refreshing the list later.|Aucun podcast correspondant. Réessayez d'actualiser la liste plus tard.
 Einstellungen durchsuchen (z. B. Sprache, Du/Sie, Farbe, Limit)...|Einstellungen durchsuchen (z. B. Säggssch, Farbe, Limit)...|Search settings (e.g. language, colour, limit)...|Rechercher dans les paramètres (ex. langue, couleur, limite)...
 Keine passenden Einstellungen gefunden.|Da is nischt Passendes dabei rausgekommen.|Nothing matched your search.|Aucun paramètre correspondant trouvé.
 Es wurden keine passenden Einstellungen gefunden.|Da hamwer leider nischt Passendes gefunden.|No matching settings were found.|Aucun paramètre correspondant n'a été trouvé.
@@ -77,6 +87,30 @@ Setzen|Setzen|Apply|Définir
 Standard-Sortierung nach Erscheinungsdatum|Standard-Sortierung nach Erscheinungsdatum|Default order by release date|Tri par défaut par date de publication
 Episode nicht gefunden.|Folge nich gefundn.|Episode not found.|Épisode introuvable.
 Podcast nicht gefunden.|Podcast nich gefundn.|Podcast not found.|Podcast introuvable.
+Podcast öffnen|Podcast öffnen|Open podcast|Ouvrir le podcast
+Einstellungen öffnen|Einstellungen öffnen|Open settings|Ouvrir les paramètres
+Alle abspielen|Alle abspielen|Play all|Tout lire
+Einrichtung|Einrichtung|Setup|Configuration
+Willkommen bei PodFlow|Willkommen bei PodFlow|Welcome to PodFlow|Bienvenue sur PodFlow
+Richte deine Podcast-App ein: Wähle Sprache und Akzentfarbe, passe deine Themen an und finde Podcasts zum Abonnieren.|Richte deine Podcast-App ei: Wähl Sprache un Akzentfarbe, pass dei Themen aa un find Podcasts zum Abonniern.|Set up your podcast app: choose a language and accent colour, adjust your topics, and find podcasts to subscribe to.|Configurez votre application podcast : choisissez une langue et une couleur d'accentuation, ajustez vos thèmes et trouvez des podcasts auxquels vous abonner.
+Deine Podcast-Themen|Deine Podcast-Themen|Your podcast topics|Vos thèmes de podcast
+Diese Themen und Sprachen helfen dabei, deine Überraschungsliste zusammenzustellen. Du kannst diesen Schritt auch überspringen.|De Themen un Sprachen helfn, dei Überraschungsliste zusammenzustellen. Du kannst den Schritt aa überspringen.|These topics and languages help build your Surprise List. You can also skip this step.|Ces thèmes et langues aident à composer votre liste surprise. Vous pouvez aussi ignorer cette étape.
+Podcasts entdecken|Podcasts entdecken|Discover podcasts|Découvrir des podcasts
+Finde Sendungen und abonniere sie jetzt oder später. Deine Abos und der Wiedergabefortschritt bleiben auf diesem Gerät.|Find Sendungen un abonnier se jetzt oder später. De Abos un de Wiedergabefortschritt bleibn auf dem Gerät.|Find shows and subscribe now or later. Your subscriptions and playback progress stay on this device.|Trouvez des émissions et abonnez-vous maintenant ou plus tard. Vos abonnements et votre progression restent sur cet appareil.
+Einrichtung abschließen|Einrichtung abschließen|Finish setup|Terminer la configuration
+Überspringen|Überspringen|Skip|Ignorer
+Weiter|Weiter|Next|Suivant
+Zurück|Zurück|Back|Retour
+Wird eingerichtet|Wird eingerichtet|Setting up|Configuration en cours
+Abo beenden|Abo beenden|Unsubscribe|Se désabonner
+Abo für „{title}“ beendet.|Abo für „{title}“ beendet.|Unsubscribed from “{title}”.|Désabonnement de « {title} » effectué.
+Alle Nutzerdaten löschen?|Alle Nutzerdaten löschen?|Delete all user data?|Supprimer toutes les données utilisateur ?
+Abos, Folgen, Einstellungen, Wiedergabefortschritt und Downloads werden unwiderruflich gelöscht.|Abos, Folgen, Einstellungen, Wiedergabefortschritt und Downloads werden unwiderruflich gelöscht.|Subscriptions, episodes, settings, playback progress, and downloads will be permanently deleted.|Les abonnements, épisodes, paramètres, progression d'écoute et téléchargements seront supprimés définitivement.
+Alle Daten löschen|Alle Daten löschen|Delete all data|Tout supprimer
+Alle Nutzerdaten löschen|Alle Nutzerdaten löschen|Delete all user data|Supprimer toutes les données utilisateur
+Löscht Abos, Episoden, Einstellungen und Offline-Downloads.|Löscht Abos, Episoden, Einstellungen und Offline-Downloads.|Deletes subscriptions, episodes, settings, and offline downloads.|Supprime les abonnements, épisodes, paramètres et téléchargements hors ligne.
+Alle Nutzerdaten wurden gelöscht.|Alle Nutzerdaten wurden gelöscht.|All user data has been deleted.|Toutes les données utilisateur ont été supprimées.
+Löschen fehlgeschlagen.|Löschen fehlgeschlagen.|Could not delete the data.|Échec de la suppression des données.
 Unbekanntes Datum|Unbekanntes Datum|Unknown date|Date inconnue
 Gerade eben|Grad eben|Just now|À l'instant
 Vor {count} Minuten|Vor {count} Minutn|{count} minutes ago|Il y a {count} minutes

@@ -23,6 +23,11 @@ class PodFlowSettings {
   final bool sortNewestFirst;
   final List<String> favoriteFeedIds;
   final double playbackSpeed;
+  final bool surpriseListEnabled;
+  final List<String> surpriseTopics;
+  final List<String> surpriseLanguages;
+  final int surprisePodcastCount;
+  final bool onboardingCompleted;
 
   const PodFlowSettings({
     this.language = 'Deutsch',
@@ -36,6 +41,11 @@ class PodFlowSettings {
     this.sortNewestFirst = true,
     this.favoriteFeedIds = const [],
     this.playbackSpeed = 1.0,
+    this.surpriseListEnabled = true,
+    this.surpriseTopics = const [],
+    this.surpriseLanguages = const [],
+    this.surprisePodcastCount = 3,
+    this.onboardingCompleted = false,
   });
 
   static String defaultRegionForLanguage(String language) {
@@ -66,6 +76,11 @@ class PodFlowSettings {
     bool? sortNewestFirst,
     List<String>? favoriteFeedIds,
     double? playbackSpeed,
+    bool? surpriseListEnabled,
+    List<String>? surpriseTopics,
+    List<String>? surpriseLanguages,
+    int? surprisePodcastCount,
+    bool? onboardingCompleted,
   }) {
     return PodFlowSettings(
       language: language ?? this.language,
@@ -82,6 +97,11 @@ class PodFlowSettings {
       sortNewestFirst: sortNewestFirst ?? this.sortNewestFirst,
       favoriteFeedIds: favoriteFeedIds ?? this.favoriteFeedIds,
       playbackSpeed: playbackSpeed ?? this.playbackSpeed,
+      surpriseListEnabled: surpriseListEnabled ?? this.surpriseListEnabled,
+      surpriseTopics: surpriseTopics ?? this.surpriseTopics,
+      surpriseLanguages: surpriseLanguages ?? this.surpriseLanguages,
+      surprisePodcastCount: surprisePodcastCount ?? this.surprisePodcastCount,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     );
   }
 
@@ -98,6 +118,11 @@ class PodFlowSettings {
       'sortNewestFirst': sortNewestFirst,
       'favoriteFeedIds': favoriteFeedIds,
       'playbackSpeed': playbackSpeed,
+      'surpriseListEnabled': surpriseListEnabled,
+      'surpriseTopics': surpriseTopics,
+      'surpriseLanguages': surpriseLanguages,
+      'surprisePodcastCount': surprisePodcastCount,
+      'onboardingCompleted': onboardingCompleted,
     };
   }
 
@@ -157,8 +182,9 @@ class PodFlowSettings {
         ? rawRegion.trim()
         : defaultRegionForLanguage(parsedLanguage);
 
-    final parsedSortNewestFirst =
-        json['sortNewestFirst'] is bool ? json['sortNewestFirst'] as bool : true;
+    final parsedSortNewestFirst = json['sortNewestFirst'] is bool
+        ? json['sortNewestFirst'] as bool
+        : true;
     final rawPlaybackSpeed = json['playbackSpeed'];
     final parsedPlaybackSpeed = rawPlaybackSpeed is num &&
             rawPlaybackSpeed >= 0.5 &&
@@ -170,11 +196,37 @@ class PodFlowSettings {
     final parsedFavFeeds = <String>[];
     if (rawFavFeeds is List) {
       for (final id in rawFavFeeds) {
-        if (id is String && id.trim().isNotEmpty && !parsedFavFeeds.contains(id)) {
+        if (id is String &&
+            id.trim().isNotEmpty &&
+            !parsedFavFeeds.contains(id)) {
           parsedFavFeeds.add(id.trim());
         }
       }
     }
+
+    List<String> parseUniqueStrings(Object? raw) {
+      final values = <String>[];
+      if (raw is List) {
+        for (final value in raw) {
+          if (value is String &&
+              value.trim().isNotEmpty &&
+              !values.any(
+                (existing) =>
+                    existing.toLowerCase() == value.trim().toLowerCase(),
+              )) {
+            values.add(value.trim());
+          }
+        }
+      }
+      return values;
+    }
+
+    final rawSurpriseCount = json['surprisePodcastCount'];
+    final parsedSurpriseCount = rawSurpriseCount is int &&
+            rawSurpriseCount >= 1 &&
+            rawSurpriseCount <= 50
+        ? rawSurpriseCount
+        : 3;
 
     return PodFlowSettings(
       language: parsedLanguage,
@@ -196,6 +248,16 @@ class PodFlowSettings {
       sortNewestFirst: parsedSortNewestFirst,
       favoriteFeedIds: parsedFavFeeds,
       playbackSpeed: parsedPlaybackSpeed,
+      surpriseListEnabled: json['surpriseListEnabled'] is bool
+          ? json['surpriseListEnabled'] as bool
+          : true,
+      surpriseTopics: parseUniqueStrings(json['surpriseTopics']),
+      surpriseLanguages: parseUniqueStrings(json['surpriseLanguages'])
+        ..remove(parsedLanguage),
+      surprisePodcastCount: parsedSurpriseCount,
+      onboardingCompleted: json['onboardingCompleted'] is bool
+          ? json['onboardingCompleted'] as bool
+          : false,
     );
   }
 }

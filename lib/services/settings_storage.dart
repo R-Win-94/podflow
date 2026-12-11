@@ -38,4 +38,9 @@ class SettingsStorage {
       // Unaufdringlich: kein störendes Pop-up beim stillen Speichern
     }
   }
+
+  Future<void> deleteSettings() async {
+    final file = await _getFile();
+    if (await file.exists()) await file.delete();
+  }
 }

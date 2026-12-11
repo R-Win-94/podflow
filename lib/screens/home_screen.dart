@@ -34,10 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await widget.controller.toggleEpisodeFavorite(id);
   }
 
-  Future<void> _moveToSurprise(String id) async {
-    await widget.controller.moveEpisodeToSurprise(id);
-  }
-
   Future<void> _togglePlayback(
     BuildContext context,
     EpisodeItem episode,
@@ -45,6 +41,20 @@ class _HomeScreenState extends State<HomeScreen> {
   ) async {
     try {
       await widget.controller.toggleEpisodePlayback(episode, queue: queue);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
+  }
+
+  Future<void> _playAll(
+    BuildContext context,
+    Iterable<EpisodeItem> episodes,
+  ) async {
+    try {
+      await widget.controller.playAll(episodes);
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -83,6 +93,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(controller: widget.controller),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -101,9 +119,15 @@ class _HomeScreenState extends State<HomeScreen> {
         final savedList =
             _filteredByBucket(EpisodeBucket.favorites, newestFirst);
         final surpriseList =
-            _filteredByBucket(EpisodeBucket.surprise, newestFirst);
-        final inProgressList = widget.controller.inProgressEpisodes;
-        final downloadedList = widget.controller.downloadedEpisodes;
+            widget.controller.surpriseEpisodes(newestFirst: newestFirst);
+        final inProgressList = widget.controller.sortEpisodes(
+          widget.controller.inProgressEpisodes,
+          newestFirst: newestFirst,
+        );
+        final downloadedList = widget.controller.sortEpisodes(
+          widget.controller.downloadedEpisodes,
+          newestFirst: newestFirst,
+        );
 
         return Scaffold(
           appBar: AppBar(
@@ -145,14 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
               IconButton(
                 tooltip: strings.settings,
                 icon: const Icon(Icons.tune),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          SettingsScreen(controller: widget.controller),
-                    ),
-                  );
-                },
+                onPressed: () => _openSettings(context),
               ),
             ],
           ),
@@ -199,15 +216,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              _SectionHeader(
-                title: strings.tr('Weiterhören'),
-                count: inProgressList.length,
-              ),
-              if (inProgressList.isEmpty)
-                _EmptyHint(
-                  text: strings.tr('Keine teilweise gehörten Episoden.'),
-                )
-              else
+              if (inProgressList.isNotEmpty) ...[
+                _SectionHeader(
+                  title: strings.tr('Weiterhören'),
+                  count: inProgressList.length,
+                  onPlayAll: () => _playAll(context, inProgressList),
+                  playAllLabel: strings.tr('Alle abspielen'),
+                ),
                 ...inProgressList.map(
                   (ep) => EpisodeTile(
                     episode: ep,
@@ -215,33 +230,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _openEpisodeDetail(context, ep),
                     onPlay: () => _togglePlayback(context, ep, inProgressList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
-                    onMoveToSurprise: () => _moveToSurprise(ep.id),
+                    onMarkCompleted: () =>
+                        widget.controller.toggleEpisodeCompleted(ep.id),
                   ),
                 ),
-              const SizedBox(height: 16),
-              _SectionHeader(
-                title: strings.tr('Offline-Downloads'),
-                count: downloadedList.length,
-              ),
-              if (downloadedList.isEmpty)
-                _EmptyHint(
-                  text: strings.tr('Noch keine Episoden heruntergeladen.'),
-                )
-              else
-                ...downloadedList.map(
-                  (ep) => EpisodeTile(
-                    episode: ep,
-                    controller: widget.controller,
-                    onTap: () => _openEpisodeDetail(context, ep),
-                    onPlay: () => _togglePlayback(context, ep, downloadedList),
-                    onToggleFavorite: () => _toggleFavorite(ep.id),
-                    onMoveToSurprise: () => _moveToSurprise(ep.id),
-                  ),
-                ),
+                const SizedBox(height: 16),
+              ],
               const SizedBox(height: 16),
               _SectionHeader(
                 title: strings.newFromFavoriteShows,
                 count: favShowsNewList.length,
+                onPlayAll: favShowsNewList.isEmpty
+                    ? null
+                    : () => _playAll(context, favShowsNewList),
+                playAllLabel: strings.tr('Alle abspielen'),
               ),
               if (favShowsNewList.isEmpty)
                 _EmptyHint(
@@ -259,11 +261,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _openEpisodeDetail(context, ep),
                     onPlay: () => _togglePlayback(context, ep, favShowsNewList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
-                    onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),
                 ),
               const SizedBox(height: 16),
-              _SectionHeader(title: strings.newEpisodes, count: newList.length),
+              _SectionHeader(
+                title: strings.newEpisodes,
+                count: newList.length,
+                onPlayAll:
+                    newList.isEmpty ? null : () => _playAll(context, newList),
+                playAllLabel: strings.tr('Alle abspielen'),
+              ),
               if (newList.isEmpty)
                 _EmptyHint(
                   text: strings
@@ -277,12 +284,40 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _openEpisodeDetail(context, ep),
                     onPlay: () => _togglePlayback(context, ep, newList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
-                    onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),
                 ),
               const SizedBox(height: 16),
               _SectionHeader(
-                  title: strings.savedEpisodes, count: savedList.length),
+                title: strings.tr('Offline-Downloads'),
+                count: downloadedList.length,
+                onPlayAll: downloadedList.isEmpty
+                    ? null
+                    : () => _playAll(context, downloadedList),
+                playAllLabel: strings.tr('Alle abspielen'),
+              ),
+              if (downloadedList.isEmpty)
+                _EmptyHint(
+                  text: strings.tr('Noch keine Episoden heruntergeladen.'),
+                )
+              else
+                ...downloadedList.map(
+                  (ep) => EpisodeTile(
+                    episode: ep,
+                    controller: widget.controller,
+                    onTap: () => _openEpisodeDetail(context, ep),
+                    onPlay: () => _togglePlayback(context, ep, downloadedList),
+                    onToggleFavorite: () => _toggleFavorite(ep.id),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              _SectionHeader(
+                title: strings.savedEpisodes,
+                count: savedList.length,
+                onPlayAll: savedList.isEmpty
+                    ? null
+                    : () => _playAll(context, savedList),
+                playAllLabel: strings.tr('Alle abspielen'),
+              ),
               if (savedList.isEmpty)
                 _EmptyHint(text: strings.tr('Noch keine Episoden gespeichert.'))
               else
@@ -293,30 +328,47 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _openEpisodeDetail(context, ep),
                     onPlay: () => _togglePlayback(context, ep, savedList),
                     onToggleFavorite: () => _toggleFavorite(ep.id),
-                    onMoveToSurprise: () => _moveToSurprise(ep.id),
                   ),
                 ),
-              const SizedBox(height: 16),
-              _SectionHeader(
-                title: strings.surpriseList,
-                count: surpriseList.length,
-              ),
-              if (surpriseList.isEmpty)
-                _EmptyHint(
-                  text:
-                      strings.tr('Noch keine Überraschungsfolgen vorgemerkt.'),
-                )
-              else
-                ...surpriseList.map(
-                  (ep) => EpisodeTile(
-                    episode: ep,
-                    controller: widget.controller,
-                    onTap: () => _openEpisodeDetail(context, ep),
-                    onPlay: () => _togglePlayback(context, ep, surpriseList),
-                    onToggleFavorite: () => _toggleFavorite(ep.id),
-                    onMoveToSurprise: () => _moveToSurprise(ep.id),
-                  ),
+              if (settings.surpriseListEnabled) ...[
+                const SizedBox(height: 16),
+                _SectionHeader(
+                  title: strings.surpriseList,
+                  count: surpriseList.length,
+                  onPlayAll: surpriseList.isEmpty
+                      ? null
+                      : () => _playAll(context, surpriseList),
+                  playAllLabel: strings.tr('Alle abspielen'),
                 ),
+                if (surpriseList.isEmpty)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _EmptyHint(
+                        text: strings.tr(
+                          settings.surpriseTopics.isEmpty
+                              ? 'Lege in den Einstellungen Themen für die Überraschungsliste fest.'
+                              : 'Keine passenden Podcasts gefunden. Aktualisiere die Liste später erneut.',
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => _openSettings(context),
+                        icon: const Icon(Icons.settings),
+                        label: Text(strings.tr('Einstellungen öffnen')),
+                      ),
+                    ],
+                  )
+                else
+                  ...surpriseList.map(
+                    (ep) => EpisodeTile(
+                      episode: ep,
+                      controller: widget.controller,
+                      onTap: () => _openEpisodeDetail(context, ep),
+                      onPlay: () => _togglePlayback(context, ep, surpriseList),
+                      onToggleFavorite: () => _toggleFavorite(ep.id),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 20),
               _SectionHeader(title: strings.discover),
               Card(
@@ -369,8 +421,15 @@ class _HomeScreenState extends State<HomeScreen> {
 class _SectionHeader extends StatelessWidget {
   final String title;
   final int? count;
+  final VoidCallback? onPlayAll;
+  final String? playAllLabel;
 
-  const _SectionHeader({required this.title, this.count});
+  const _SectionHeader({
+    required this.title,
+    this.count,
+    this.onPlayAll,
+    this.playAllLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -378,17 +437,33 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (count != null) ...[
-            const SizedBox(width: 8),
-            Chip(
-              label: Text('$count'),
-              visualDensity: VisualDensity.compact,
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: 8),
+                  Chip(
+                    label: Text('$count'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
+          if (onPlayAll != null)
+            TextButton.icon(
+              onPressed: onPlayAll,
+              icon: const Icon(Icons.play_arrow),
+              label: Text(playAllLabel ?? 'Alle abspielen'),
+            ),
         ],
       ),
     );

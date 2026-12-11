@@ -7,6 +7,7 @@ class PodcastFeed {
   final int updatedAtEpochMs;
   final String? artworkUrl;
   final String description;
+  final bool isSurprise;
 
   const PodcastFeed({
     required this.id,
@@ -17,6 +18,7 @@ class PodcastFeed {
     required this.updatedAtEpochMs,
     this.artworkUrl,
     this.description = '',
+    this.isSurprise = false,
   });
 
   PodcastFeed copyWith({
@@ -29,6 +31,7 @@ class PodcastFeed {
     String? artworkUrl,
     bool clearArtworkUrl = false,
     String? description,
+    bool? isSurprise,
   }) {
     return PodcastFeed(
       id: id,
@@ -40,6 +43,7 @@ class PodcastFeed {
       updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       artworkUrl: clearArtworkUrl ? null : (artworkUrl ?? this.artworkUrl),
       description: description ?? this.description,
+      isSurprise: isSurprise ?? this.isSurprise,
     );
   }
 
@@ -53,6 +57,7 @@ class PodcastFeed {
       'updated_at_ms': updatedAtEpochMs,
       'artwork_url': artworkUrl,
       'description': description,
+      'is_surprise': isSurprise ? 1 : 0,
     };
   }
 
@@ -68,6 +73,7 @@ class PodcastFeed {
       updatedAtEpochMs: (map['updated_at_ms'] as int?) ?? 0,
       artworkUrl: map['artwork_url'] as String?,
       description: (map['description'] as String?) ?? '',
+      isSurprise: ((map['is_surprise'] as int?) ?? 0) == 1,
     );
   }
 }

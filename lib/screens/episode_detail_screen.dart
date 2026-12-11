@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/episode_item.dart';
+import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/now_playing_bar.dart';
+import 'podcast_detail_screen.dart';
 
 class EpisodeDetailScreen extends StatelessWidget {
   final PodFlowController controller;
@@ -38,11 +40,12 @@ class EpisodeDetailScreen extends StatelessWidget {
           );
         }
 
-        final matchingFeed = controller.feeds.where(
-          (f) => f.id == episode.feedId || f.title == episode.podcastName,
-        );
-        final coverUrl = episode.artworkUrl ??
-            (matchingFeed.isNotEmpty ? matchingFeed.first.artworkUrl : null);
+        final matchingFeed = controller.feedById(episode.feedId) ??
+            controller.feeds.cast<PodcastFeed?>().firstWhere(
+                  (feed) => feed?.title == episode.podcastName,
+                  orElse: () => null,
+                );
+        final coverUrl = episode.artworkUrl ?? matchingFeed?.artworkUrl;
 
         final effectiveDurationSec =
             episode.durationSeconds > 0 ? episode.durationSeconds : 3600;
@@ -135,6 +138,24 @@ class EpisodeDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              if (matchingFeed != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PodcastDetailScreen(
+                            controller: controller,
+                            feedId: matchingFeed.id,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.podcasts),
+                    label: Text(strings.tr('Podcast öffnen')),
+                  ),
+                ),
               const SizedBox(height: 12),
               Card(
                 child: Padding(
@@ -148,10 +169,10 @@ class EpisodeDetailScreen extends StatelessWidget {
                         onPressed: controller.canPlayEpisode(episode)
                             ? () async {
                                 try {
-                                  final queue = matchingFeed.isEmpty
+                                  final queue = matchingFeed == null
                                       ? controller.episodes
                                       : controller.episodesForFeed(
-                                          matchingFeed.first,
+                                          matchingFeed,
                                         );
                                   await controller.toggleEpisodePlayback(
                                     episode,
@@ -285,12 +306,6 @@ class EpisodeDetailScreen extends StatelessWidget {
                             ),
                             icon: const Icon(Icons.timelapse),
                             label: Text(strings.tr('Auf 50 % setzen')),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: () =>
-                                controller.moveEpisodeToSurprise(episode.id),
-                            icon: const Icon(Icons.casino),
-                            label: Text(strings.surpriseList),
                           ),
                         ],
                       ),

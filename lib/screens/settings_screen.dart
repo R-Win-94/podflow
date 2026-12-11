@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import '../models/app_settings.dart';
 import '../state/podflow_controller.dart';
+import '../widgets/accent_color_picker.dart';
 import '../widgets/now_playing_bar.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -15,6 +17,11 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _customRegionController = TextEditingController();
+  final TextEditingController _surpriseTopicController =
+      TextEditingController();
+  final TextEditingController _surpriseCountController =
+      TextEditingController();
+  final FocusNode _surpriseCountFocus = FocusNode();
   String _query = '';
 
   static const List<String> regionPresets = [
@@ -27,19 +34,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
     'US',
   ];
 
-  static const List<Color> presetColors = [
-    Color(0xFF1B8A5A), // Waldgrün
-    Color(0xFF006A6A), // Petrol
-    Color(0xFF2B5B84), // Stahlblau
-    Color(0xFF7A4E2D), // Warmes Braun
-    Color(0xFF6B4FA1), // Violett
-    Color(0xFF9E3B33), // Rostrot
+  static const List<String> surprisePodcastLanguages = [
+    'Deutsch',
+    'Säggssch',
+    'English(UK)',
+    'Francais',
+    'Español',
+    'Italiano',
+    'Português',
+    'Nederlands',
+    '日本語',
   ];
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_syncSurpriseCount);
+    _syncSurpriseCount();
+  }
+
+  void _syncSurpriseCount() {
+    if (_surpriseCountFocus.hasFocus) return;
+    final count = widget.controller.settings.surprisePodcastCount.toString();
+    if (_surpriseCountController.text != count) {
+      _surpriseCountController.text = count;
+    }
+  }
+
+  void _addSurpriseTopic() {
+    final topic = _surpriseTopicController.text.trim();
+    if (topic.isEmpty) return;
+    widget.controller.setSurpriseTopics([
+      ...widget.controller.settings.surpriseTopics,
+      topic,
+    ]);
+    _surpriseTopicController.clear();
+  }
+
+  Future<void> _confirmClearAllData(BuildContext context) async {
+    final strings = widget.controller.strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.tr('Alle Nutzerdaten löschen?')),
+        content: Text(
+          strings.tr(
+            'Abos, Folgen, Einstellungen, Wiedergabefortschritt und Downloads werden unwiderruflich gelöscht.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.tr('Abbrechen')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.tr('Alle Daten löschen')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await widget.controller.clearAllUserData();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(strings.tr('Alle Nutzerdaten wurden gelöscht.'))),
+      );
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${strings.tr('Löschen fehlgeschlagen.')}: $error',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
   void dispose() {
+    widget.controller.removeListener(_syncSurpriseCount);
     _searchController.dispose();
     _customRegionController.dispose();
+    _surpriseTopicController.dispose();
+    _surpriseCountController.dispose();
+    _surpriseCountFocus.dispose();
     super.dispose();
   }
 
@@ -114,6 +198,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'sort',
         ]);
 
+        final showSurprise = _matches([
+          'überraschungsliste',
+          'überraschung',
+          'surprise',
+          'thema',
+          'themen',
+          'genre',
+          'podcast',
+          'zufällig',
+          'sprache',
+          'anzahl',
+          ...settings.surpriseTopics,
+          ...settings.surpriseLanguages,
+          'Überraschungsliste',
+        ]);
+
         return Scaffold(
           appBar: AppBar(
             title: Text(strings.settings),
@@ -141,6 +241,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (widget.controller.lastFeedError != null)
+                Card(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      widget.controller.lastFeedError!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ),
               if (showLanguageAndFormality)
                 Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -262,41 +375,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: presetColors.map((color) {
-                            final isSelected = settings.seedColor.toARGB32() ==
-                                color.toARGB32();
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(999),
-                              onTap: () =>
-                                  widget.controller.setSeedColor(color),
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: color,
-                                  shape: BoxShape.circle,
-                                  border: isSelected
-                                      ? Border.all(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface,
-                                          width: 3,
-                                        )
-                                      : null,
-                                ),
-                                child: isSelected
-                                    ? const Icon(
-                                        Icons.check,
-                                        color: Colors.white,
-                                        size: 20,
-                                      )
-                                    : null,
-                              ),
-                            );
-                          }).toList(),
+                        AccentColorPicker(
+                          selectedColor: settings.seedColor,
+                          onColorSelected: widget.controller.setSeedColor,
                         ),
                       ],
                     ),
@@ -374,16 +455,163 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
+              if (showSurprise)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(strings.tr('Überraschungsliste')),
+                          subtitle: Text(
+                            strings.tr(
+                              'Zufällige Podcasts passend zu deinen Themen und Sprachen anzeigen.',
+                            ),
+                          ),
+                          value: settings.surpriseListEnabled,
+                          onChanged: widget.controller.setSurpriseListEnabled,
+                        ),
+                        if (settings.surpriseListEnabled) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            strings.tr('Themen und Genres'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: settings.surpriseTopics
+                                .map(
+                                  (topic) => Chip(
+                                    label: Text(topic),
+                                    onDeleted: () {
+                                      widget.controller.setSurpriseTopics(
+                                        settings.surpriseTopics
+                                            .where((item) => item != topic)
+                                            .toList(),
+                                      );
+                                    },
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                          TextField(
+                            controller: _surpriseTopicController,
+                            onSubmitted: (_) => _addSurpriseTopic(),
+                            decoration: InputDecoration(
+                              labelText: strings.tr('Thema hinzufügen'),
+                              hintText: strings.tr(
+                                'z. B. Wissenschaft, Geschichte',
+                              ),
+                              border: const OutlineInputBorder(),
+                              suffixIcon: IconButton(
+                                tooltip: strings.tr('Hinzufügen'),
+                                onPressed: _addSurpriseTopic,
+                                icon: const Icon(Icons.add),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            strings.tr('Weitere Podcast-Sprachen'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: surprisePodcastLanguages
+                                .where(
+                                    (language) => language != settings.language)
+                                .map((language) {
+                              final selected =
+                                  settings.surpriseLanguages.contains(language);
+                              return FilterChip(
+                                label:
+                                    Text(strings.languageDisplayName(language)),
+                                selected: selected,
+                                onSelected: (enabled) {
+                                  final languages = [
+                                    ...settings.surpriseLanguages,
+                                  ];
+                                  if (enabled) {
+                                    languages.add(language);
+                                  } else {
+                                    languages.remove(language);
+                                  }
+                                  widget.controller
+                                      .setSurpriseLanguages(languages);
+                                },
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 18),
+                          TextField(
+                            controller: _surpriseCountController,
+                            focusNode: _surpriseCountFocus,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            onSubmitted: (value) {
+                              final count = int.tryParse(value);
+                              _surpriseCountFocus.unfocus();
+                              if (count != null && count >= 1 && count <= 50) {
+                                widget.controller
+                                    .setSurprisePodcastCount(count);
+                              } else {
+                                _syncSurpriseCount();
+                              }
+                            },
+                            decoration: InputDecoration(
+                              labelText: strings.tr(
+                                'Anzahl zufälliger Podcasts (1–50)',
+                              ),
+                              helperText: strings.tr(
+                                'Standard: 3. Mit Enter bestätigen.',
+                              ),
+                              border: const OutlineInputBorder(),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               if (!showLanguageAndFormality &&
                   !showColor &&
                   !showSortOrder &&
-                  !showDefaultLimit)
+                  !showDefaultLimit &&
+                  !showSurprise)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: Text(strings.noSearchResults),
                   ),
                 ),
+              ExpansionTile(
+                title: Text(strings.tr('Erweitert')),
+                leading: const Icon(Icons.tune),
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.delete_forever,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    title: Text(strings.tr('Alle Nutzerdaten löschen')),
+                    subtitle: Text(
+                      strings.tr(
+                        'Löscht Abos, Episoden, Einstellungen und Offline-Downloads.',
+                      ),
+                    ),
+                    onTap: () => _confirmClearAllData(context),
+                  ),
+                ],
+              ),
             ],
           ),
         );

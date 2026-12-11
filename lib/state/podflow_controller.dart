@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, listEquals;
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import '../l10n/strings.dart';
@@ -13,12 +14,14 @@ import '../models/episode_item.dart';
 import '../models/podcast_feed.dart';
 import '../services/episode_download_service.dart';
 import '../services/podflow_database.dart';
+import '../services/podcast_search_service.dart';
 import '../services/rss_feed_service.dart';
 import '../services/settings_storage.dart';
 
 class PodFlowController extends ChangeNotifier {
   final SettingsStorage _storage = SettingsStorage();
   final PodFlowDatabase _database = PodFlowDatabase();
+  final PodcastSearchService _podcastSearchService = PodcastSearchService();
   final RssFeedService _rssService = RssFeedService();
   final EpisodeDownloadService _downloadService = EpisodeDownloadService();
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -31,7 +34,9 @@ class PodFlowController extends ChangeNotifier {
   List<PodcastFeed> _feeds = const [];
   List<EpisodeItem> _episodes = const [];
   bool _isLoaded = false;
+  bool _shouldShowOnboarding = false;
   bool _isSyncingFeeds = false;
+  bool _isClearingUserData = false;
   String? _lastFeedError;
   final List<EpisodeItem> _playQueue = [];
   final Map<String, double> _downloadProgress = {};
@@ -52,9 +57,18 @@ class PodFlowController extends ChangeNotifier {
 
   PodFlowSettings get settings => _settings;
   PodFlowStrings get strings => _strings;
-  List<PodcastFeed> get feeds => _feeds;
+  List<PodcastFeed> get feeds =>
+      _feeds.where((feed) => !feed.isSurprise).toList();
+  PodcastFeed? feedById(String feedId) {
+    for (final feed in _feeds) {
+      if (feed.id == feedId) return feed;
+    }
+    return null;
+  }
+
   List<EpisodeItem> get episodes => _episodes;
   bool get isLoaded => _isLoaded;
+  bool get needsOnboarding => _shouldShowOnboarding;
   bool get isSyncingFeeds => _isSyncingFeeds;
   String? get lastFeedError => _lastFeedError;
   AudioPlayer get audioPlayer => _audioPlayer;
@@ -80,8 +94,9 @@ class PodFlowController extends ChangeNotifier {
 
   bool canPlayEpisode(EpisodeItem episode) => _hasPlayableSource(episode);
 
-  List<PodcastFeed> get favoriteFeeds =>
-      _feeds.where((f) => _settings.isFavoriteFeedId(f.id)).toList();
+  List<PodcastFeed> get favoriteFeeds => _feeds
+      .where((f) => !f.isSurprise && _settings.isFavoriteFeedId(f.id))
+      .toList();
   List<EpisodeItem> get inProgressEpisodes => sortEpisodes(
         _episodes.where(
           (episode) =>
@@ -200,6 +215,28 @@ class PodFlowController extends ChangeNotifier {
     return sortEpisodes(matching, newestFirst: newestFirst);
   }
 
+  List<EpisodeItem> surpriseEpisodes({required bool newestFirst}) {
+    if (!_settings.surpriseListEnabled) return const [];
+
+    final surpriseFeedIds =
+        _feeds.where((feed) => feed.isSurprise).map((feed) => feed.id).toSet();
+    final generatedByFeed = <String, EpisodeItem>{};
+    for (final episode in _episodes.where(
+      (episode) => surpriseFeedIds.contains(episode.feedId),
+    )) {
+      final current = generatedByFeed[episode.feedId];
+      if (current == null ||
+          episode.publishedAtEpochMs > current.publishedAtEpochMs) {
+        generatedByFeed[episode.feedId] = episode;
+      }
+    }
+
+    return sortEpisodes(
+      generatedByFeed.values,
+      newestFirst: newestFirst,
+    );
+  }
+
   Future<void> init() async {
     _settings = await _storage.loadSettings();
     await _configureAudioPlayer();
@@ -224,6 +261,8 @@ class PodFlowController extends ChangeNotifier {
       episodes: _defaultEpisodes,
     );
     await reloadFromDatabase();
+    _shouldShowOnboarding =
+        !_settings.onboardingCompleted && _feeds.isEmpty && _episodes.isEmpty;
 
     _isLoaded = true;
     notifyListeners();
@@ -245,7 +284,8 @@ class PodFlowController extends ChangeNotifier {
         _positionSecondsByQueueIndex[index] = position.inSeconds;
       }
       final episode = currentEpisode;
-      if (episode != null &&
+      if (!_isClearingUserData &&
+          episode != null &&
           (position.inSeconds - (_lastSavedPositionSeconds ?? 0)).abs() >= 15) {
         unawaited(_persistPlaybackPosition());
       }
@@ -260,7 +300,8 @@ class PodFlowController extends ChangeNotifier {
     });
     _audioPlayer.currentIndexStream.listen((index) {
       final previousIndex = _activeQueueIndex;
-      if (previousIndex != null &&
+      if (!_isClearingUserData &&
+          previousIndex != null &&
           index != null &&
           index > previousIndex &&
           previousIndex < _playQueue.length) {
@@ -288,7 +329,8 @@ class PodFlowController extends ChangeNotifier {
       notifyListeners();
     });
     _audioPlayer.playerStateStream.listen((state) {
-      if (state.processingState == ProcessingState.completed) {
+      if (!_isClearingUserData &&
+          state.processingState == ProcessingState.completed) {
         final episode = currentEpisode;
         final durationSeconds =
             _playbackDuration?.inSeconds ?? episode?.durationSeconds ?? 0;
@@ -422,6 +464,14 @@ class PodFlowController extends ChangeNotifier {
     }
   }
 
+  Future<void> playAll(Iterable<EpisodeItem> episodes) async {
+    final playable = episodes.where(_hasPlayableSource).toList();
+    if (playable.isEmpty) {
+      throw FormatException(_strings.tr('Keine Episoden vorhanden.'));
+    }
+    await playEpisode(playable.first, queue: playable);
+  }
+
   Future<void> toggleEpisodePlayback(
     EpisodeItem episode, {
     Iterable<EpisodeItem>? queue,
@@ -540,6 +590,9 @@ class PodFlowController extends ChangeNotifier {
   }
 
   Future<void> downloadEpisode(EpisodeItem episode) async {
+    if (_isClearingUserData) {
+      throw StateError('Nutzerdaten werden gerade gelöscht.');
+    }
     if (_downloadProgress.containsKey(episode.id)) return;
     _downloadProgress[episode.id] = 0;
     _lastDownloadProgressNotification[episode.id] =
@@ -654,6 +707,9 @@ class PodFlowController extends ChangeNotifier {
     int? episodeLimit,
     bool applyExplicitLimit = false,
   }) async {
+    if (_isClearingUserData) {
+      throw StateError('Nutzerdaten werden gerade gelöscht.');
+    }
     _isSyncingFeeds = true;
     _lastFeedError = null;
     notifyListeners();
@@ -738,6 +794,140 @@ class PodFlowController extends ChangeNotifier {
     await reloadFromDatabase();
   }
 
+  Future<List<String>> _syncSurpriseList() async {
+    final oldSurpriseFeeds = _feeds.where((feed) => feed.isSurprise).toList();
+    if (!_settings.surpriseListEnabled || _settings.surpriseTopics.isEmpty) {
+      for (final feed in oldSurpriseFeeds) {
+        await _database.deleteFeed(feed.id);
+      }
+      return const [];
+    }
+
+    final errors = <String>[];
+    final languages = <String>{
+      _settings.language,
+      ..._settings.surpriseLanguages,
+    }.toList();
+    final subscribedUrls = _feeds
+        .where((feed) => !feed.isSurprise)
+        .map((feed) => feed.feedUrl)
+        .toSet();
+    final candidatesByUrl = <String, PodcastSearchResult>{};
+    final searchLimit =
+        (_settings.surprisePodcastCount * 4).clamp(20, 200).toInt();
+
+    for (final language in languages) {
+      final countryCode = _countryForPodcastLanguage(language);
+      for (final topic in _settings.surpriseTopics) {
+        try {
+          final results = await _podcastSearchService.search(
+            topic,
+            countryCode: countryCode,
+            limit: searchLimit,
+          );
+          for (final result in results) {
+            if (!subscribedUrls.contains(result.feedUrl)) {
+              candidatesByUrl.putIfAbsent(result.feedUrl, () => result);
+            }
+          }
+        } catch (error) {
+          errors.add('$topic ($language): $error');
+        }
+      }
+    }
+
+    final candidates = candidatesByUrl.values.toList()..shuffle(Random());
+    final selectedFeedIds = <String>{};
+    final selectedTitles = <String>{};
+    final attemptLimit = min(
+      candidates.length,
+      _settings.surprisePodcastCount * 3,
+    );
+    for (final candidate in candidates.take(attemptLimit)) {
+      if (selectedFeedIds.length >= _settings.surprisePodcastCount) break;
+      final normalizedTitle = candidate.title.trim().toLowerCase();
+      if (selectedTitles.contains(normalizedTitle)) continue;
+
+      try {
+        final existing = oldSurpriseFeeds.cast<PodcastFeed?>().firstWhere(
+              (feed) => feed?.feedUrl == candidate.feedUrl,
+              orElse: () => null,
+            );
+        final parsed = await _rssService.fetchAndParse(
+          feedUrl: candidate.feedUrl,
+          existingFeedId: existing?.id,
+        );
+        if (parsed.episodes.isEmpty) continue;
+
+        final episodes = [...parsed.episodes]..sort((a, b) {
+            if (a.publishedAtEpochMs <= 0 && b.publishedAtEpochMs <= 0) {
+              return 0;
+            }
+            if (a.publishedAtEpochMs <= 0) return 1;
+            if (b.publishedAtEpochMs <= 0) return -1;
+            return b.publishedAtEpochMs.compareTo(a.publishedAtEpochMs);
+          });
+        final latest = episodes.first.copyWith(bucket: EpisodeBucket.surprise);
+        await _database.upsertFeed(parsed.feed.copyWith(isSurprise: true));
+        await _database.upsertEpisodesPreservingUserState(
+          [latest],
+          matchAcrossFeeds: false,
+        );
+        selectedFeedIds.add(parsed.feed.id);
+        selectedTitles.add(normalizedTitle);
+      } catch (error) {
+        errors.add('${candidate.title}: $error');
+      }
+    }
+
+    for (final feed in oldSurpriseFeeds) {
+      if (!selectedFeedIds.contains(feed.id)) {
+        await _database.deleteFeed(feed.id);
+      }
+    }
+    return errors;
+  }
+
+  String _countryForPodcastLanguage(String language) {
+    switch (language) {
+      case 'English(UK)':
+        return 'GB';
+      case 'Francais':
+        return 'FR';
+      case 'Säggssch':
+      case 'Deutsch':
+        return 'DE';
+      case 'Español':
+        return 'ES';
+      case 'Italiano':
+        return 'IT';
+      case 'Português':
+        return 'PT';
+      case 'Nederlands':
+        return 'NL';
+      case '日本語':
+        return 'JP';
+      default:
+        return 'US';
+    }
+  }
+
+  Future<void> refreshSurpriseList() async {
+    if (!_isLoaded || _isSyncingFeeds) return;
+    _isSyncingFeeds = true;
+    _lastFeedError = null;
+    notifyListeners();
+    try {
+      final errors = await _syncSurpriseList();
+      _lastFeedError = errors.isEmpty ? null : errors.join(' | ');
+    } catch (error) {
+      _lastFeedError = 'Überraschungsliste: $error';
+    } finally {
+      _isSyncingFeeds = false;
+      await reloadFromDatabase();
+    }
+  }
+
   Future<void> toggleFavoriteFeed(String feedId) async {
     final updated = List<String>.from(_settings.favoriteFeedIds);
     if (updated.contains(feedId)) {
@@ -749,31 +939,39 @@ class PodFlowController extends ChangeNotifier {
   }
 
   Future<void> refreshAllFeeds() async {
-    if (_feeds.isEmpty) return;
+    if (_isClearingUserData) return;
     _isSyncingFeeds = true;
     _lastFeedError = null;
     notifyListeners();
 
     final errors = <String>[];
-    for (final feed in _feeds) {
-      if (feed.feedUrl.contains('example.invalid')) continue;
-      try {
-        final effectiveLimit = _settings.episodeLimitFor(feed.title);
-        final parsed = await _rssService.fetchAndParse(
-          feedUrl: feed.feedUrl,
-          existingFeedId: feed.id,
-          episodeLimit: effectiveLimit,
-        );
-        await _database.upsertFeed(parsed.feed);
-        await _database.upsertEpisodesPreservingUserState(parsed.episodes);
-      } catch (e) {
-        errors.add('${feed.title}: $e');
+    try {
+      for (final feed in _feeds.where((feed) => !feed.isSurprise)) {
+        if (feed.feedUrl.contains('example.invalid')) continue;
+        try {
+          final effectiveLimit = _settings.episodeLimitFor(feed.title);
+          final parsed = await _rssService.fetchAndParse(
+            feedUrl: feed.feedUrl,
+            existingFeedId: feed.id,
+            episodeLimit: effectiveLimit,
+          );
+          await _database.upsertFeed(parsed.feed);
+          await _database.upsertEpisodesPreservingUserState(parsed.episodes);
+        } catch (e) {
+          errors.add('${feed.title}: $e');
+        }
       }
-    }
 
-    _lastFeedError = errors.isEmpty ? null : errors.join(' | ');
-    _isSyncingFeeds = false;
-    await reloadFromDatabase();
+      try {
+        errors.addAll(await _syncSurpriseList());
+      } catch (error) {
+        errors.add('Überraschungsliste: $error');
+      }
+      _lastFeedError = errors.isEmpty ? null : errors.join(' | ');
+    } finally {
+      _isSyncingFeeds = false;
+      await reloadFromDatabase();
+    }
   }
 
   Future<void> upsertFeed(PodcastFeed feed) async {
@@ -808,17 +1006,6 @@ class PodFlowController extends ChangeNotifier {
       episodeId: episodeId,
       isFavorite: nextSaved,
       bucket: nextBucket,
-    );
-    await reloadEpisodesFromDatabase();
-  }
-
-  Future<void> moveEpisodeToSurprise(String episodeId) async {
-    final index = _episodes.indexWhere((e) => e.id == episodeId);
-    if (index == -1) return;
-
-    await _database.updateEpisodeBucket(
-      episodeId: episodeId,
-      bucket: EpisodeBucket.surprise,
     );
     await reloadEpisodesFromDatabase();
   }
@@ -900,8 +1087,64 @@ class PodFlowController extends ChangeNotifier {
       _settings.copyWith(
         language: language,
         regionCode: nextRegion,
+        surpriseLanguages: _settings.surpriseLanguages
+            .where((selected) => selected != language)
+            .toList(),
       ),
     );
+    await _refreshSurpriseAfterSettingsChange();
+  }
+
+  Future<void> setSurpriseListEnabled(bool enabled) async {
+    if (_settings.surpriseListEnabled == enabled) return;
+    await _updateAndPersist(
+      _settings.copyWith(surpriseListEnabled: enabled),
+    );
+    await _refreshSurpriseAfterSettingsChange();
+  }
+
+  Future<void> setSurpriseTopics(List<String> topics) async {
+    final cleaned = <String>[];
+    for (final topic in topics) {
+      final value = topic.trim();
+      if (value.isNotEmpty &&
+          !cleaned.any(
+            (existing) => existing.toLowerCase() == value.toLowerCase(),
+          )) {
+        cleaned.add(value);
+      }
+    }
+    if (listEquals(cleaned, _settings.surpriseTopics)) return;
+    await _updateAndPersist(_settings.copyWith(surpriseTopics: cleaned));
+    await _refreshSurpriseAfterSettingsChange();
+  }
+
+  Future<void> setSurpriseLanguages(List<String> languages) async {
+    final cleaned = <String>[];
+    for (final language in languages) {
+      if (language != _settings.language && !cleaned.contains(language)) {
+        cleaned.add(language);
+      }
+    }
+    if (listEquals(cleaned, _settings.surpriseLanguages)) return;
+    await _updateAndPersist(
+      _settings.copyWith(surpriseLanguages: cleaned),
+    );
+    await _refreshSurpriseAfterSettingsChange();
+  }
+
+  Future<void> setSurprisePodcastCount(int count) async {
+    if (count < 1 || count > 50 || count == _settings.surprisePodcastCount) {
+      return;
+    }
+    await _updateAndPersist(
+      _settings.copyWith(surprisePodcastCount: count),
+    );
+    await _refreshSurpriseAfterSettingsChange();
+  }
+
+  Future<void> _refreshSurpriseAfterSettingsChange() async {
+    if (_isLoaded) await refreshSurpriseList();
   }
 
   Future<void> setFormality(FormalityStyle formality) async {
@@ -965,6 +1208,69 @@ class PodFlowController extends ChangeNotifier {
     await reloadEpisodesFromDatabase();
   }
 
+  Future<void> completeOnboarding({
+    List<String>? surpriseTopics,
+    List<String>? surpriseLanguages,
+  }) async {
+    if (!_shouldShowOnboarding) return;
+    _shouldShowOnboarding = false;
+    await _updateAndPersist(
+      _settings.copyWith(
+        onboardingCompleted: true,
+        surpriseTopics: surpriseTopics,
+        surpriseLanguages: surpriseLanguages,
+      ),
+    );
+    await refreshSurpriseList();
+  }
+
+  Future<void> clearAllUserData() async {
+    if (_isSyncingFeeds) {
+      throw StateError('Warte, bis die Feed-Aktualisierung abgeschlossen ist.');
+    }
+    if (_downloadProgress.isNotEmpty) {
+      throw StateError(
+          'Warte, bis die laufenden Downloads abgeschlossen sind.');
+    }
+
+    _isClearingUserData = true;
+    try {
+      _sleepTimer?.cancel();
+      _sleepTimerTicker?.cancel();
+      _sleepTimer = null;
+      _sleepTimerTicker = null;
+      _sleepTimerDeadline = null;
+      _sleepTimerRemaining = null;
+      _playQueue.clear();
+      _downloadProgress.clear();
+      _lastDownloadProgressNotification.clear();
+      _positionSecondsByQueueIndex.clear();
+      _durationSecondsByQueueIndex.clear();
+      _activeQueueIndex = null;
+      await _audioPlayer.stop();
+      await _downloadService.deleteAllDownloads();
+      await _database.clearAllUserData();
+      await _storage.deleteSettings();
+
+      _settings = const PodFlowSettings();
+      _strings = _strings.withConfig(
+        language: _settings.language,
+        formality: _settings.formality,
+      );
+      _feeds = const [];
+      _episodes = const [];
+      _playbackPosition = Duration.zero;
+      _playbackDuration = null;
+      _lastSavedPositionSeconds = null;
+      _lastFeedError = null;
+      _lastPlaybackError = null;
+      _shouldShowOnboarding = true;
+      notifyListeners();
+    } finally {
+      _isClearingUserData = false;
+    }
+  }
+
   @override
   void dispose() {
     _sleepTimer?.cancel();
@@ -976,6 +1282,7 @@ class PodFlowController extends ChangeNotifier {
   Future<void> _disposeResources() async {
     await _persistPlaybackPosition(notify: false);
     await _audioPlayer.dispose();
+    _podcastSearchService.dispose();
     _downloadService.dispose();
     _rssService.dispose();
     await _database.close();

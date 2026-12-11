@@ -9,17 +9,18 @@ Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatu
 
 ## Was die App gerade schon kann
 
-- **Feeds verwalten:** Podcasts per RSS- oder Atom-URL hinzufügen, abonnieren, aktualisieren, favorisieren und wieder entfernen.
+- **Feeds verwalten:** Podcasts per RSS- oder Atom-URL hinzufügen, abonnieren, aktualisieren, favorisieren und wieder entfernen. Auf der Podcast-Detailseite lässt sich das Abo starten und beenden; Episodendetails führen zurück zum Podcast.
 - **Podcasts entdecken:** Über die Apple-iTunes-Suche nach Podcasts suchen und Suchtreffer abonnieren.
-- **Folgen organisieren:** Neue, gespeicherte, teilweise gehörte und heruntergeladene Folgen anzeigen. Folgen lassen sich favorisieren oder in eine manuelle Überraschungsliste verschieben.
+- **Folgen organisieren:** Neue, gespeicherte, teilweise gehörte und heruntergeladene Folgen anzeigen. Angefangene Folgen lassen sich als abgespielt markieren; ganze Startseiten-Rubriken können in der gewählten Sortierreihenfolge als Queue abgespielt werden.
 - **Lokale Speicherung:** Feeds, Folgen, Einstellungen, Favoriten, Wiedergabefortschritt und Downloads werden lokal gespeichert. Beim Feed-Refresh bleiben der persönliche Status (`is_favorite`, Fortschritt, `is_completed` und Bucket) sowie vorhandene Downloadpfade erhalten.
+- **Erster Start und Datenverwaltung:** Bei einer leeren Bibliothek führt ein Onboarding durch die Einrichtung. Ein erweiterter Bereich in den Einstellungen kann alle lokalen Nutzerdaten löschen.
 - **Audio abspielen:** Folgen streamen oder Downloads abspielen, Wiedergabe pausieren und fortsetzen, in einer Queue weiterschalten, springen und die Wiedergabegeschwindigkeit ändern. Der Fortschritt wird gespeichert; ein Sleep-Timer ist ebenfalls vorhanden.
 - **Offline hören:** Einzelne Folgen herunterladen und Downloads später wieder entfernen.
 - **Hintergrundwiedergabe:** Android und iOS sind für Medienbenachrichtigungen und Hintergrundsteuerung eingerichtet.
-- **Ansichten anpassen:** Akzentfarbe, Sprache (Deutsch, Säggssch, English (UK), Französisch), Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen.
+- **Ansichten anpassen:** Akzentfarbe, Sprache (Deutsch, Säggssch, English (UK), Französisch), Anrede (Du/Sie), Region, Sortierreihenfolge sowie Standard- und Podcast-spezifische Episodenlimits einstellen. Die Überraschungsliste kann deaktiviert und nach Themen, zusätzlichen Podcast-Sprachen und der gewünschten Anzahl (1–50, Standard: 3) konfiguriert werden.
 - **Plattformbasis:** Flutter mit einer Windows-Desktop-Implementierung für Audio und SQLite; außerdem sind plattformspezifische Integrationen für Android und iOS vorhanden.
 
-Die Überraschungsliste ist derzeit nur ein manuell befüllbarer Bucket. Eine zufällige Episodenauswahl passend zur Sprache der Nutzerinnen und Nutzer gibt es noch nicht. Cloud-Synchronisierung, Backup/Export und die Anbindung von Drittanbieter-Konten sind ebenfalls noch nicht implementiert.
+Die Überraschungsliste sucht bei einer Aktualisierung zufällige Podcasts zu den eingestellten Themen in der Haupt- und den gewählten Zusatzsprachen und zeigt jeweils deren neueste Episode. Diese automatisch entdeckten Podcasts erscheinen nicht als normale Abonnements. Cloud-Synchronisierung, Backup/Export und die Anbindung von Drittanbieter-Konten sind ebenfalls noch nicht implementiert.
 
 ## Technik
 
@@ -43,8 +44,8 @@ flutter run -d windows
 ### Vor Release 1 / Release 1 – Erstes Release
 
 - [x] Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
-- Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
-- Die aktuelle Überraschungsliste aus der Oberfläche ausblenden. Sie soll später die Basis für zufällige Episoden in der eingestellten Sprache bilden.
+- [x] Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
+- [x] Überraschungsliste nach Themen, Sprachen und Podcast-Anzahl konfigurierbar machen.
 - PodFlow als erstes Release veröffentlichen.
 
 ### Release 2 – Zweites Release

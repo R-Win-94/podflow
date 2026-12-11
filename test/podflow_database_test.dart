@@ -108,4 +108,92 @@ void main() {
     expect(completed.positionSeconds, 1200);
     expect(completed.isCompleted, isTrue);
   });
+
+  test('surprise feeds persist separately from matching subscribed episodes',
+      () async {
+    const subscribedFeed = PodcastFeed(
+      id: 'subscribed-feed',
+      title: 'Subscribed podcast',
+      feedUrl: 'https://example.com/subscribed.xml',
+      updatedAtEpochMs: 1,
+    );
+    const surpriseFeed = PodcastFeed(
+      id: 'surprise-feed',
+      title: 'Surprise podcast',
+      feedUrl: 'https://example.com/surprise.xml',
+      updatedAtEpochMs: 1,
+      isSurprise: true,
+    );
+    const subscribedEpisode = EpisodeItem(
+      id: 'subscribed-episode',
+      feedId: 'subscribed-feed',
+      podcastName: 'Subscribed podcast',
+      title: 'Same title',
+      durationLabel: '30 Min.',
+      releaseCycleHint: 'wöchentlich',
+      bucket: EpisodeBucket.favorites,
+      isFavorite: true,
+    );
+    const surpriseEpisode = EpisodeItem(
+      id: 'surprise-episode',
+      feedId: 'surprise-feed',
+      podcastName: 'Surprise podcast',
+      title: 'Same title',
+      durationLabel: '20 Min.',
+      releaseCycleHint: 'wöchentlich',
+      bucket: EpisodeBucket.surprise,
+    );
+
+    await database.upsertFeed(subscribedFeed);
+    await database.upsertFeed(surpriseFeed);
+    await database.upsertEpisode(subscribedEpisode);
+    await database.upsertEpisodesPreservingUserState(
+      [surpriseEpisode],
+      matchAcrossFeeds: false,
+    );
+
+    final feeds = await database.getAllFeeds();
+    expect(feeds.singleWhere((feed) => feed.id == 'surprise-feed').isSurprise,
+        isTrue);
+
+    final episodes = await database.getAllEpisodes();
+    expect(episodes, hasLength(2));
+    expect(
+      episodes
+          .singleWhere((episode) => episode.id == 'subscribed-episode')
+          .isFavorite,
+      isTrue,
+    );
+    expect(
+      episodes
+          .singleWhere((episode) => episode.id == 'surprise-episode')
+          .feedId,
+      'surprise-feed',
+    );
+  });
+
+  test('clearing user data removes all feeds and episodes', () async {
+    const feed = PodcastFeed(
+      id: 'feed-to-clear',
+      title: 'Podcast',
+      feedUrl: 'https://example.com/feed.xml',
+      updatedAtEpochMs: 1,
+    );
+    const episode = EpisodeItem(
+      id: 'episode-to-clear',
+      feedId: 'feed-to-clear',
+      podcastName: 'Podcast',
+      title: 'Episode',
+      durationLabel: '30 Min.',
+      releaseCycleHint: 'wöchentlich',
+      bucket: EpisodeBucket.newEpisodes,
+    );
+    await database.upsertFeed(feed);
+    await database.upsertEpisode(episode);
+
+    await database.clearAllUserData();
+
+    expect(await database.getAllFeeds(), isEmpty);
+    expect(await database.getAllEpisodes(), isEmpty);
+  });
 }

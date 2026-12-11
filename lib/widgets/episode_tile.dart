@@ -8,7 +8,7 @@ class EpisodeTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onPlay;
   final VoidCallback onToggleFavorite;
-  final VoidCallback onMoveToSurprise;
+  final VoidCallback? onMarkCompleted;
 
   const EpisodeTile({
     super.key,
@@ -17,7 +17,7 @@ class EpisodeTile extends StatelessWidget {
     this.onTap,
     this.onPlay,
     required this.onToggleFavorite,
-    required this.onMoveToSurprise,
+    this.onMarkCompleted,
   });
 
   @override
@@ -68,11 +68,12 @@ class EpisodeTile extends StatelessWidget {
               ),
               onPressed: onToggleFavorite,
             ),
-            IconButton(
-              tooltip: strings.surpriseList,
-              icon: const Icon(Icons.casino),
-              onPressed: onMoveToSurprise,
-            ),
+            if (onMarkCompleted != null)
+              IconButton(
+                tooltip: strings.tr('Als angehört markieren'),
+                icon: const Icon(Icons.check_circle_outline),
+                onPressed: onMarkCompleted,
+              ),
           ],
         ),
       ),

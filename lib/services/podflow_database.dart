@@ -8,7 +8,7 @@ import '../models/podcast_feed.dart';
 
 class PodFlowDatabase {
   static const String dbFileName = 'podflow.db';
-  static const int dbVersion = 3;
+  static const int dbVersion = 4;
 
   final String? _databasePath;
 
@@ -58,7 +58,8 @@ class PodFlowDatabase {
             episode_limit INTEGER,
             updated_at_ms INTEGER NOT NULL DEFAULT 0,
             artwork_url TEXT,
-            description TEXT NOT NULL DEFAULT ''
+            description TEXT NOT NULL DEFAULT '',
+            is_surprise INTEGER NOT NULL DEFAULT 0
           );
         ''');
 
@@ -111,6 +112,11 @@ class PodFlowDatabase {
         if (oldVersion < 3) {
           await db
               .execute('ALTER TABLE episodes ADD COLUMN download_path TEXT;');
+        }
+        if (oldVersion < 4) {
+          await db.execute(
+            'ALTER TABLE feeds ADD COLUMN is_surprise INTEGER NOT NULL DEFAULT 0;',
+          );
         }
       },
     );
@@ -175,6 +181,15 @@ class PodFlowDatabase {
     await db.delete('feeds', where: 'id = ?', whereArgs: [feedId]);
   }
 
+  Future<void> clearAllUserData() async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.delete('episodes');
+      await txn.delete('feeds');
+    });
+    await db.execute('VACUUM;');
+  }
+
   Future<void> updateFeedEpisodeLimit(String podcastName, int? limit) async {
     final db = await database;
     await db.update(
@@ -228,8 +243,9 @@ class PodFlowDatabase {
   /// Identifiziert bestehende Folgen anhand des normalisierten Titels
   /// und aktualisiert nur Feed-Metadaten, ohne Nutzerdaten zu überschreiben.
   Future<void> upsertEpisodesPreservingUserState(
-    List<EpisodeItem> incoming,
-  ) async {
+    List<EpisodeItem> incoming, {
+    bool matchAcrossFeeds = true,
+  }) async {
     if (incoming.isEmpty) return;
     final db = await database;
 
@@ -273,12 +289,15 @@ class PodFlowDatabase {
         final feedTrim = ep.feedId.trim();
         final normPod = _normalizeTitle(ep.podcastName);
 
-        final matchedId =
-            (feedTrim.isNotEmpty ? feedTitleToId['$feedTrim|$normTitle'] : null) ??
-                (normPod.isNotEmpty
-                    ? podcastTitleToId['$normPod|$normTitle']
-                    : null) ??
-                anyTitleToId[normTitle];
+        final matchedId = (feedTrim.isNotEmpty
+                ? feedTitleToId['$feedTrim|$normTitle']
+                : null) ??
+            (matchAcrossFeeds
+                ? ((normPod.isNotEmpty
+                        ? podcastTitleToId['$normPod|$normTitle']
+                        : null) ??
+                    anyTitleToId[normTitle])
+                : null);
 
         if (matchedId == null) {
           insertedCount++;

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'screens/home_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'state/podflow_controller.dart';
 
 void main() async {
@@ -51,7 +52,9 @@ class PodFlowApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
           ),
-          home: HomeScreen(controller: controller),
+          home: controller.needsOnboarding
+              ? OnboardingScreen(controller: controller)
+              : HomeScreen(controller: controller),
         );
       },
     );
