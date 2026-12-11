@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+      - "release-v*"
   workflow_dispatch:
 
 permissions:
@@ -30,14 +31,24 @@ jobs:
         include:
           - runner: windows-2025
             arch: x64
+            flutter_channel: stable
           - runner: windows-11-arm
             arch: arm64
+            flutter_channel: master
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
+      - name: Install unzip for Flutter SDK setup
+        if: matrix.flutter_channel == 'stable'
+        shell: powershell
+        run: |
+          choco install unzip -y --no-progress
+          $unzip = Join-Path $env:ChocolateyInstall 'bin\unzip.exe'
+          if (-not (Test-Path $unzip)) { throw "Chocolatey did not install unzip.exe" }
+          Add-Content -Path $env:GITHUB_PATH -Value (Split-Path $unzip)
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: ${{ matrix.flutter_channel }}
           flutter-version: 3.50.1
       - run: flutter pub get --enforce-lockfile
       - run: flutter build windows --release
@@ -48,7 +59,9 @@ jobs:
           $env:PODFLOW_BUILD_DIR = (Resolve-Path "build\windows\${{ matrix.arch }}\runner\Release").Path
           $env:PODFLOW_ARCH = "${{ matrix.arch }}"
           $env:PODFLOW_VERSION = ((Select-String -Path pubspec.yaml -Pattern '^version:').Line -replace '^version:\s*', '').Split('+')[0]
-          $env:PODFLOW_REF = $env:GITHUB_REF_NAME -replace '[^A-Za-z0-9._-]', '-'
+          $ref = $env:GITHUB_REF_NAME -replace '^release-', ''
+          $ref = $ref -replace '-retry-\d+$', ''
+          $env:PODFLOW_REF = $ref -replace '[^A-Za-z0-9._-]', '-'
           $env:PODFLOW_OUTPUT_DIR = (New-Item -ItemType Directory -Force -Path dist).FullName
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows\podflow.iss
       - uses: actions/upload-artifact@v4
@@ -67,16 +80,18 @@ jobs:
             arch: x86_64
             flutter_bundle: x64
             flatpak_arch: x86_64
+            flutter_channel: stable
           - runner: ubuntu-24.04-arm
             arch: aarch64
             flutter_bundle: arm64
             flatpak_arch: aarch64
+            flutter_channel: master
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: ${{ matrix.flutter_channel }}
           flutter-version: 3.50.1
       - run: flutter pub get --enforce-lockfile
       - name: Install Linux build tools
@@ -90,7 +105,9 @@ jobs:
           FLATPAK_ARCH: ${{ matrix.flatpak_arch }}
         run: |
           set -euo pipefail
-          ref="${GITHUB_REF_NAME//\//-}"
+          ref="${GITHUB_REF_NAME#release-}"
+          ref="${ref%-retry-*}"
+          ref="${ref//\//-}"
           bundle="build/linux/${{ matrix.flutter_bundle }}/release/bundle"
           test -x "$bundle/podflow"
           mkdir -p packaging/linux/flatpak/bundle/share/applications
@@ -99,7 +116,7 @@ jobs:
           cp packaging/linux/com.podflow.podflow.desktop packaging/linux/flatpak/bundle/share/applications/
           cp packaging/linux/com.podflow.podflow.svg packaging/linux/flatpak/bundle/share/icons/hicolor/scalable/apps/
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user --noninteractive flathub org.gnome.Platform//49 org.gnome.Sdk//49
+          flatpak install --user --noninteractive flathub org.gnome.Platform//51 org.gnome.Sdk//51
           mkdir -p dist
           bash packaging/linux/build-flatpak.sh "$FLATPAK_ARCH" "dist/PodFlow-${ref}-linux-${FLATPAK_ARCH}.flatpak"
       - uses: actions/upload-artifact@v4
@@ -142,7 +159,9 @@ jobs:
           APPIMAGE_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          ref="${GITHUB_REF_NAME//\//-}"
+          ref="${GITHUB_REF_NAME#release-}"
+          ref="${ref%-retry-*}"
+          ref="${ref//\//-}"
           bash packaging/linux/build-appimage.sh bundle "dist/PodFlow-${ref}-linux-${APPIMAGE_ARCH}.AppImage" "$APPIMAGE_ARCH" "$PWD/appimagetool"
       - uses: actions/upload-artifact@v4
         with:
@@ -152,7 +171,7 @@ jobs:
 
   publish:
     needs: [windows, linux, appimage]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/release-v')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -165,6 +184,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" release-assets/* \
+          release_tag="${GITHUB_REF_NAME#release-}"
+          release_tag="${release_tag%-retry-*}"
+          gh release create "${release_tag}" release-assets/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "PodFlow ${GITHUB_REF_NAME}" --generate-notes
+            --title "PodFlow ${release_tag}" --generate-notes

@@ -9,7 +9,7 @@ flatpak_dir="$script_dir/flatpak"
 repo_dir="$flatpak_dir/repo"
 build_dir="$flatpak_dir/build"
 
-flatpak-builder --force-clean --user --install-deps-from=flathub \
+flatpak-builder --force-clean --user --default-branch=stable --install-deps-from=flathub \
   --repo="$repo_dir" "$build_dir" "$manifest"
 mkdir -p "$(dirname "$output_file")"
 flatpak build-bundle --arch="$flatpak_arch" "$repo_dir" "$output_file" \

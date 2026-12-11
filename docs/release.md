@@ -1,6 +1,6 @@
 # PodFlow 1.0 release
 
-The GitHub Actions workflow in `.github/workflows/release.yml` builds the currently available release artifacts on native runners. It runs tests and static analysis first. Pushing a `v*` tag builds the packages and publishes a GitHub release containing those artifacts. `workflow_dispatch` can be used to exercise the Windows/Linux packaging without publishing a release.
+The GitHub Actions workflow in `.github/workflows/release.yml` builds the currently available release artifacts on native runners. It runs tests and static analysis first. Pushing a `v*` tag builds the packages and publishes a GitHub release containing those artifacts. To retry a failed build without moving its version tag, push a `release-vX.Y.Z-retry-N` helper tag; the workflow publishes its artifacts to the matching existing `vX.Y.Z` release tag. `workflow_dispatch` can be used to exercise the Windows/Linux packaging without publishing a release.
 
 The workflow pins Flutter 3.50.1 to match the current project toolchain. Update the version in `pubspec.yaml` and the workflow together when changing the release toolchain. Increase the Android version code for every subsequent Android release.
 
@@ -13,7 +13,7 @@ The workflow pins Flutter 3.50.1 to match the current project toolchain. Update 
 | Linux x86_64 | AppImage and Flatpak |
 | Linux ARM64 | AppImage and Flatpak |
 
-Flutter no longer supports 32-bit x86 Linux desktop builds. Linux targets are therefore x86_64 and ARM64 only. The Flatpak package uses the GNOME 49 runtime, which users obtain from Flathub. The AppImage bundles the Flutter app but relies on the host's compatible glibc and GTK 3 libraries.
+Flutter no longer supports 32-bit x86 Linux desktop builds. Linux targets are therefore x86_64 and ARM64 only. The Flatpak package uses the GNOME 51 runtime, which users obtain from Flathub. The AppImage bundles the Flutter app but relies on the host's compatible glibc and GTK 3 libraries.
 
 Android APK, macOS DMG, and iOS/iPadOS IPA builds are intentionally excluded from this release while their required signing secrets and certificates are unavailable. The iOS/iPadOS package will be a single universal, ad-hoc IPA for direct installation, requiring a profile with all target device UDIDs; it is not an App Store package.
 
@@ -61,4 +61,4 @@ For base64 encoding, use a trusted local machine and store the result directly i
 4. Push a version tag such as `v1.0.0` and wait for every included workflow job to pass.
 5. Install and smoke-test each included artifact on its target platform, then verify the published GitHub release.
 
-Linux and Windows ARM64 packages cannot be built on the current Windows x64 workstation; the workflow delegates them to native GitHub-hosted runners. The deferred Android, macOS, and iOS/iPadOS packages require the signing material described above before their build jobs can be enabled.
+Linux and Windows ARM64 packages cannot be built on the current Windows x64 workstation; the workflow delegates them to native GitHub-hosted runners. Flutter 3.50.1 does not publish prebuilt ARM64 host SDK archives, so those runners bootstrap from the exact 3.50.1 Flutter source tag instead. The deferred Android, macOS, and iOS/iPadOS packages require the signing material described above before their build jobs can be enabled.
