@@ -1,7 +1,7 @@
 name: podflow
 description: "A calm, privacy-focused cross-platform podcast player."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.6.0
@@ -17,6 +17,9 @@ dependencies:
   audio_session: ^0.1.21
   rss_dart: ^1.0.12
   sqflite_common_ffi: ^2.3.3
+  sqflite_common: ^2.5.18
+  sqflite_common_ffi_web: ^1.3.2
+  shared_preferences: ^2.5.6
   audio_service: 0.18.19
   just_audio_background: 0.0.1-beta.17
   just_audio_windows: 0.2.4

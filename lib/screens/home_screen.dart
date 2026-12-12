@@ -286,30 +286,33 @@ class _HomeScreenState extends State<HomeScreen> {
                     onToggleFavorite: () => _toggleFavorite(ep.id),
                   ),
                 ),
-              const SizedBox(height: 16),
-              _SectionHeader(
-                title: strings.tr('Offline-Downloads'),
-                count: downloadedList.length,
-                onPlayAll: downloadedList.isEmpty
-                    ? null
-                    : () => _playAll(context, downloadedList),
-                playAllLabel: strings.tr('Alle abspielen'),
-              ),
-              if (downloadedList.isEmpty)
-                _EmptyHint(
-                  text: strings.tr('Noch keine Episoden heruntergeladen.'),
-                )
-              else
-                ...downloadedList.map(
-                  (ep) => EpisodeTile(
-                    episode: ep,
-                    controller: widget.controller,
-                    onTap: () => _openEpisodeDetail(context, ep),
-                    onPlay: () => _togglePlayback(context, ep, downloadedList),
-                    onToggleFavorite: () => _toggleFavorite(ep.id),
-                  ),
+              if (widget.controller.supportsOfflineDownloads) ...[
+                const SizedBox(height: 16),
+                _SectionHeader(
+                  title: strings.tr('Offline-Downloads'),
+                  count: downloadedList.length,
+                  onPlayAll: downloadedList.isEmpty
+                      ? null
+                      : () => _playAll(context, downloadedList),
+                  playAllLabel: strings.tr('Alle abspielen'),
                 ),
-              const SizedBox(height: 16),
+                if (downloadedList.isEmpty)
+                  _EmptyHint(
+                    text: strings.tr('Noch keine Episoden heruntergeladen.'),
+                  )
+                else
+                  ...downloadedList.map(
+                    (ep) => EpisodeTile(
+                      episode: ep,
+                      controller: widget.controller,
+                      onTap: () => _openEpisodeDetail(context, ep),
+                      onPlay: () =>
+                          _togglePlayback(context, ep, downloadedList),
+                      onToggleFavorite: () => _toggleFavorite(ep.id),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+              ],
               _SectionHeader(
                 title: strings.savedEpisodes,
                 count: savedList.length,

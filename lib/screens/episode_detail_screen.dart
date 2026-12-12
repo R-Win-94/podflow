@@ -199,7 +199,8 @@ class EpisodeDetailScreen extends StatelessWidget {
                               : strings.tr('Abspielen'),
                         ),
                       ),
-                      if (episode.downloadPath == null)
+                      if (controller.supportsOfflineDownloads &&
+                          episode.downloadPath == null)
                         OutlinedButton.icon(
                           onPressed: episode.audioUrl?.trim().isNotEmpty !=
                                       true ||
@@ -236,7 +237,7 @@ class EpisodeDetailScreen extends StatelessWidget {
                                 : strings.tr('Wird geladen'),
                           ),
                         )
-                      else
+                      else if (controller.supportsOfflineDownloads)
                         OutlinedButton.icon(
                           onPressed: () async {
                             try {

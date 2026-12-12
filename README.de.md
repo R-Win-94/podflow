@@ -13,6 +13,7 @@ Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatu
 - **Podcasts entdecken:** Über die Apple-iTunes-Suche nach Podcasts suchen und Suchtreffer abonnieren.
 - **Folgen organisieren:** Neue, gespeicherte, teilweise gehörte und heruntergeladene Folgen anzeigen. Angefangene Folgen lassen sich als abgespielt markieren; ganze Startseiten-Rubriken können in der gewählten Sortierreihenfolge als Queue abgespielt werden.
 - **Lokale Speicherung:** Feeds, Folgen, Einstellungen, Favoriten, Wiedergabefortschritt und Downloads werden lokal gespeichert. Beim Feed-Refresh bleiben der persönliche Status (`is_favorite`, Fortschritt, `is_completed` und Bucket) sowie vorhandene Downloadpfade erhalten.
+- **Web-App:** Die responsive Browserversion läuft auf dem Endgerät und speichert Daten in IndexedDB sowie Einstellungen im Browserspeicher. Audio wird gestreamt; Offline-Audiodownloads werden nicht unterstützt. RSS-Feeds müssen Browseranfragen per CORS erlauben.
 - **Erster Start und Datenverwaltung:** Bei einer leeren Bibliothek führt ein Onboarding durch die Einrichtung. Ein erweiterter Bereich in den Einstellungen kann alle lokalen Nutzerdaten löschen.
 - **Audio abspielen:** Folgen streamen oder Downloads abspielen, Wiedergabe pausieren und fortsetzen, in einer Queue weiterschalten, springen und die Wiedergabegeschwindigkeit ändern. Der Fortschritt wird gespeichert; ein Sleep-Timer ist ebenfalls vorhanden.
 - **Offline hören:** Einzelne Folgen herunterladen und Downloads später wieder entfernen.
@@ -26,10 +27,10 @@ Die Überraschungsliste sucht bei einer Aktualisierung zufällige Podcasts zu de
 ## Technik
 
 - **Framework:** Flutter
-- **Datenbank:** SQLite über `sqflite_common_ffi`
+- **Datenbank:** SQLite über `sqflite_common_ffi` auf Desktop und WebAssembly/IndexedDB im Web
 - **Feed-Import:** `rss_dart` und `http` für RSS und Atom
 - **Audio:** `just_audio`, `just_audio_windows`, `just_audio_media_kit`, `media_kit_libs_linux`, `just_audio_background` und `audio_session`
-- **Lokale Dateien und Einstellungen:** `path_provider` und lokaler App-Speicher
+- **Lokale Dateien und Einstellungen:** `path_provider` auf nativen Plattformen und Browserspeicher im Web
 
 ## Starten
 
@@ -40,9 +41,20 @@ flutter pub get
 flutter run -d windows
 ```
 
+Zum lokalen Testen der Webversion einmalig die SQLite-WebAssembly-Dateien vorbereiten und anschließend Edge oder Vivaldi verwenden:
+
+```bash
+dart run sqflite_common_ffi_web:setup
+flutter run -d web-server
+```
+
+Die von Flutter ausgegebene localhost-Adresse anschließend in Edge oder Vivaldi öffnen; Google Chrome muss dafür nicht installiert sein.
+
+Die Datenbank gilt nur für den jeweiligen Browser-Origin. Beim Löschen der Website-Daten im Browser werden auch PodFlow-Daten entfernt. Feed-Abrufe können scheitern, wenn der Podcast-Host CORS nicht freigibt.
+
 ## Release-Builds
 
-Das erste GitHub-Release enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Android-, macOS-, iOS- und iPadOS-Builds werden zurückgestellt, bis die erforderlichen Signierungs-Secrets und Zertifikate verfügbar sind. Details stehen in der [Release-Anleitung](docs/release.md).
+Das [GitHub-Release v1.0.0](https://github.com/R-Win-94/podflow/releases/tag/v1.0.0) enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android-Releases benötigen noch einen vom Nutzer bereitgestellten Keystore. Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
 
 ## Roadmap
 
@@ -51,7 +63,7 @@ Das erste GitHub-Release enthält Installer für Windows x64/ARM64 sowie Linux-A
 - [x] Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
 - [x] Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
 - [x] Überraschungsliste nach Themen, Sprachen und Podcast-Anzahl konfigurierbar machen.
-- PodFlow als erstes Release veröffentlichen.
+- [x] PodFlow als erstes Release veröffentlichen.
 
 ### Release 2 – Zweites Release
 

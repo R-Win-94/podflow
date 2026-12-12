@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:rss_dart/dart_rss.dart';
 import '../models/episode_item.dart';
@@ -34,16 +35,27 @@ class RssFeedService {
       throw const FormatException('Ungültige Feed-URL (http/https erwartet).');
     }
 
-    final response = await _client
-        .get(
-          uri,
-          headers: const {
-            'User-Agent': 'PodFlow/0.1 (+https://local.podflow.app)',
-            'Accept':
-                'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-          },
-        )
-        .timeout(timeout);
+    late final http.Response response;
+    try {
+      response = await _client
+          .get(
+            uri,
+            headers: const {
+              'User-Agent': 'PodFlow/0.1 (+https://local.podflow.app)',
+              'Accept':
+                  'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+            },
+          )
+          .timeout(timeout);
+    } on http.ClientException catch (error) {
+      if (!kIsWeb) rethrow;
+      throw http.ClientException(
+        'Der Browser kann diesen Feed nicht abrufen. Der Feed-Server muss '
+        'CORS-Anfragen von PodFlow erlauben; prüfe auch deine Verbindung. '
+        '${error.message}',
+        uri,
+      );
+    }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw http.ClientException(

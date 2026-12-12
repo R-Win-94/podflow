@@ -2,9 +2,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite_common/sqflite.dart';
 import '../models/episode_item.dart';
 import '../models/podcast_feed.dart';
+import 'database_factory.dart';
 
 class PodFlowDatabase {
   static const String dbFileName = 'podflow.db';
@@ -17,13 +18,7 @@ class PodFlowDatabase {
   PodFlowDatabase({String? databasePath}) : _databasePath = databasePath;
 
   Future<void> ensureInitialized() async {
-    if (!kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.windows ||
-            defaultTargetPlatform == TargetPlatform.linux ||
-            defaultTargetPlatform == TargetPlatform.macOS)) {
-      sqfliteFfiInit();
-      databaseFactory = databaseFactoryFfi;
-    }
+    await initializePodFlowDatabaseFactory();
 
     if (!kIsWeb && _databasePath == null) {
       final supportDir = await getApplicationSupportDirectory();

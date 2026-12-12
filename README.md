@@ -13,6 +13,7 @@ A calm, privacy-focused podcast player. Feeds and playback state stay on your de
 - **Discover podcasts:** Search Apple iTunes and subscribe to search results.
 - **Organise episodes:** Browse new, saved, in-progress, and downloaded episodes. Mark in-progress episodes as played, and play a whole home section as a queue in the selected sort order.
 - **Local storage:** Feeds, episodes, settings, favourites, playback progress, and downloads are stored locally. Feed refreshes preserve user state (`is_favorite`, progress, `is_completed`, and bucket) as well as existing download paths.
+- **Web app:** The responsive browser version runs on the device and keeps its database in IndexedDB and preferences in browser storage. It streams audio but does not support offline audio downloads. RSS feeds must allow browser CORS requests.
 - **First run and data controls:** A guided onboarding appears for an empty library. An advanced settings section can remove all local user data.
 - **Play audio:** Stream episodes or play downloads, pause and resume, move through a queue, skip, and adjust playback speed. Progress is saved, and a sleep timer is available.
 - **Listen offline:** Download individual episodes and remove downloads later.
@@ -26,14 +27,14 @@ When refreshed, the Surprise List finds random podcasts matching the selected to
 ## Technology
 
 - **Framework:** Flutter
-- **Database:** SQLite via `sqflite_common_ffi`
+- **Database:** SQLite via `sqflite_common_ffi` on desktop and WebAssembly/IndexedDB on web
 - **Feed import:** `rss_dart` and `http` for RSS and Atom
 - **Audio:** `just_audio`, `just_audio_windows`, `just_audio_media_kit`, `media_kit_libs_linux`, `just_audio_background`, and `audio_session`
-- **Local files and settings:** `path_provider` and local app storage
+- **Local files and settings:** `path_provider` on native platforms and browser storage on web
 
 ## Release builds
 
-The initial GitHub release includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. Android, macOS, iOS, and iPadOS builds are deferred until their signing secrets and certificates are available. See [docs/release.md](docs/release.md) for details.
+The [v1.0.0 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.0.0) includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android release signing awaits a user-provided keystore. Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
 
 ## Getting started
 
@@ -44,6 +45,17 @@ flutter pub get
 flutter run -d windows
 ```
 
+To run the web version locally, set up its SQLite WebAssembly assets once, then use a Chromium-based browser such as Edge or Vivaldi:
+
+```bash
+dart run sqflite_common_ffi_web:setup
+flutter run -d web-server
+```
+
+Open the localhost URL printed by Flutter in Edge or Vivaldi; this does not require Google Chrome to be installed.
+
+The database is scoped to the browser origin. Clearing that origin's site data removes PodFlow's local data. Browser feed access may fail when a podcast host does not enable CORS.
+
 ## Roadmap
 
 ### Before Release 1 / Release 1 – First release
@@ -51,7 +63,7 @@ flutter run -d windows
 - [x] Complete localization and fix incorrect or inconsistent translations.
 - [x] Add an onboarding page for new users.
 - [x] Make the Surprise List configurable by topic, language, and podcast count.
-- Publish PodFlow as the first release.
+- [x] Publish PodFlow as the first release.
 
 ### Release 2 – Second release
 

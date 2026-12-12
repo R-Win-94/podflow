@@ -1,11 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, listEquals;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, listEquals;
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import '../l10n/strings.dart';
@@ -13,6 +12,7 @@ import '../models/app_settings.dart';
 import '../models/episode_item.dart';
 import '../models/podcast_feed.dart';
 import '../services/episode_download_service.dart';
+import '../services/local_file_exists.dart';
 import '../services/podflow_database.dart';
 import '../services/podcast_search_service.dart';
 import '../services/rss_feed_service.dart';
@@ -70,6 +70,7 @@ class PodFlowController extends ChangeNotifier {
   bool get isLoaded => _isLoaded;
   bool get needsOnboarding => _shouldShowOnboarding;
   bool get isSyncingFeeds => _isSyncingFeeds;
+  bool get supportsOfflineDownloads => !kIsWeb;
   String? get lastFeedError => _lastFeedError;
   AudioPlayer get audioPlayer => _audioPlayer;
   List<EpisodeItem> get playbackQueue => List.unmodifiable(_playQueue);
@@ -271,8 +272,9 @@ class PodFlowController extends ChangeNotifier {
   }
 
   Future<void> _configureAudioPlayer() async {
-    if (defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS) {
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS)) {
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.speech());
     }
@@ -371,7 +373,7 @@ class PodFlowController extends ChangeNotifier {
 
   bool _hasPlayableSource(EpisodeItem episode) {
     final path = episode.downloadPath;
-    if (path != null && File(path).existsSync()) return true;
+    if (path != null && localFileExists(path)) return true;
     final uri = Uri.tryParse(episode.audioUrl?.trim() ?? '');
     return uri != null && (uri.isScheme('http') || uri.isScheme('https'));
   }
@@ -387,7 +389,7 @@ class PodFlowController extends ChangeNotifier {
       artUri: artworkUri != null && artworkUri.hasScheme ? artworkUri : null,
     );
     final downloadPath = episode.downloadPath;
-    if (downloadPath != null && File(downloadPath).existsSync()) {
+    if (downloadPath != null && localFileExists(downloadPath)) {
       return AudioSource.file(downloadPath, tag: mediaItem);
     }
 
@@ -448,8 +450,9 @@ class PodFlowController extends ChangeNotifier {
       _playbackPosition = initialPosition;
       _playbackDuration = _audioPlayer.duration;
       _lastSavedPositionSeconds = initialPosition.inSeconds;
-      if (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS) {
+      if (!kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS)) {
         final session = await AudioSession.instance;
         await session.setActive(true);
       }
@@ -492,8 +495,9 @@ class PodFlowController extends ChangeNotifier {
     if (_audioPlayer.processingState == ProcessingState.completed) {
       await _audioPlayer.seek(Duration.zero);
     }
-    if (defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS) {
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS)) {
       final session = await AudioSession.instance;
       await session.setActive(true);
     }

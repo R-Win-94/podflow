@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/web/sqlite3.wasm
+/web/sqflite_sw.js
 
 # Symbolication related
 app.*.symbols
