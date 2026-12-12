@@ -73,7 +73,7 @@ The database is scoped to the browser origin. Clearing that origin's site data r
 
 - Android support, including a shared project keystore.
 - Replace sample regional charts with live Top-100 podcast charts for the user's country and language area.
-- Replace small-region choices in settings and onboarding with countries.
+- Replace small regions in settings and onboarding with countries. Remove free-text regions and add a searchable world-country list for fast selection, plus the 15 most important languages and matching localized onboarding/settings choices.
 
 ### Release 4 – Account and YouTube integration
 
@@ -101,5 +101,6 @@ The database is scoped to the browser origin. Clearing that origin's site data r
 ### Ongoing quality backlog
 
 - Automated update testing across all supported installers.
+- Add optional video support. It can be disabled in settings to reduce bandwidth and mobile data usage.
 - Broader localization and translation review.
 - Release-health diagnostics, backup integrity checks, and crash-safe recovery.

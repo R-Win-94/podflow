@@ -72,7 +72,7 @@ Das [GitHub-Release v1.0.0](https://github.com/R-Win-94/podflow/releases/tag/v1.
 
 - Android-Support einschließlich gemeinsamer Erstellung des Projekt-Keystores.
 - Sample-Regionalcharts durch echte Top-100-Podcast-Charts für Land und Sprachraum ersetzen.
-- Kleine Regionen in Einstellungen und Onboarding durch Länder ersetzen.
+- Kleine Regionen in Einstellungen und Onboarding durch Länder ersetzen. Eigene Regionen eingeben wird abgeschafft, stattdessen können Alle Länder der Welt ausgewählt werden mit einer kleinen Suchmaske, damit es schneller geht.  Hinzufügen der 15 wichtigsten Sprachen zur Auswahl und entsprechende Lokalisierungstexte anlegen, die Sprachauswahl im Onboarding ist die gleiche wie in den Einstellungen.
 
 ### Release 4 – Drittanbieter-Konten und YouTube
 
@@ -100,5 +100,6 @@ Das [GitHub-Release v1.0.0](https://github.com/R-Win-94/podflow/releases/tag/v1.
 ### Laufende Qualitätsplanung
 
 - Automatisierte Update-Prüfung für alle unterstützten Installer.
+- Hinzufügen von Video-Support. Dieser kann in den Einstellungen deaktiviert werden um Datenvolumen bzw. Bandbreite zu spraren.
 - Breitere Lokalisierung und Übersetzungsprüfung.
 - Diagnosen zur Release-Stabilität, Integritätsprüfung von Sicherungen und absturzsichere Wiederherstellung.

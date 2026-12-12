@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import '../models/episode_item.dart';
 import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
@@ -99,11 +101,19 @@ class EpisodeDetailScreen extends StatelessWidget {
                       value: 'share_audio',
                       child: Text(strings.tr('Audiodatei teilen')),
                     ),
-                  PopupMenuItem(
-                    value: 'save_link',
-                    child: Text(strings.tr('Link speichern unter')),
-                  ),
-                  if (episode.downloadPath != null)
+                  if (!kIsWeb &&
+                      (defaultTargetPlatform == TargetPlatform.windows ||
+                          defaultTargetPlatform == TargetPlatform.linux ||
+                          defaultTargetPlatform == TargetPlatform.macOS))
+                    PopupMenuItem(
+                      value: 'save_link',
+                      child: Text(strings.tr('Link speichern unter')),
+                    ),
+                  if (!kIsWeb &&
+                      episode.downloadPath != null &&
+                      (defaultTargetPlatform == TargetPlatform.windows ||
+                          defaultTargetPlatform == TargetPlatform.linux ||
+                          defaultTargetPlatform == TargetPlatform.macOS))
                     PopupMenuItem(
                       value: 'save_audio',
                       child: Text(strings.tr('Audiodatei speichern unter')),

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/now_playing_bar.dart';
@@ -139,10 +141,14 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                     value: 'share',
                     child: Text(strings.tr('Link teilen')),
                   ),
-                  PopupMenuItem(
-                    value: 'save',
-                    child: Text(strings.tr('Link speichern unter')),
-                  ),
+                  if (!kIsWeb &&
+                      (defaultTargetPlatform == TargetPlatform.windows ||
+                          defaultTargetPlatform == TargetPlatform.linux ||
+                          defaultTargetPlatform == TargetPlatform.macOS))
+                    PopupMenuItem(
+                      value: 'save',
+                      child: Text(strings.tr('Link speichern unter')),
+                    ),
                 ],
               ),
               if (!feed.isSurprise) ...[
