@@ -184,8 +184,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          shopt -s nullglob
+          assets=(release-assets/*.exe release-assets/*.flatpak release-assets/*.AppImage)
+          if (( ${#assets[@]} == 0 )); then
+            echo "No release packages were downloaded." >&2
+            exit 1
+          fi
           release_tag="${GITHUB_REF_NAME#release-}"
           release_tag="${release_tag%-retry-*}"
-          gh release create "${release_tag}" release-assets/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "PodFlow ${release_tag}" --generate-notes
+          if ! gh release view "${release_tag}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "${release_tag}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "PodFlow ${release_tag}" --generate-notes --draft
+          fi
+          gh release upload "${release_tag}" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "${release_tag}" --repo "$GITHUB_REPOSITORY" --draft=false
