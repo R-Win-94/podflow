@@ -7,6 +7,10 @@ English | [Deutsch](README.de.md)
 
 A calm, privacy-focused podcast player. Feeds and playback state stay on your device; fetching feeds, searching, and streaming require an internet connection.
 
+## License
+
+PodFlow is licensed under the [Apache License 2.0](LICENSE).
+
 ## What the app can do today
 
 - **Manage feeds:** Add, subscribe to, refresh, favourite, and remove podcasts using RSS or Atom URLs. Podcast details provide subscribe and unsubscribe controls, and episode details link back to their podcast.

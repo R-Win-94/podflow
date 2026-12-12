@@ -7,6 +7,10 @@
 
 Ein ruhiger, privatsphäreorientierter Podcast-Player. Feeds und Wiedergabestatus bleiben lokal auf deinem Gerät; für Feed-Abruf, Suche und Streaming braucht PodFlow eine Internetverbindung.
 
+## Lizenz
+
+PodFlow steht unter der [Apache License 2.0](LICENSE).
+
 ## Was die App gerade schon kann
 
 - **Feeds verwalten:** Podcasts per RSS- oder Atom-URL hinzufügen, abonnieren, aktualisieren, favorisieren und wieder entfernen. Auf der Podcast-Detailseite lässt sich das Abo starten und beenden; Episodendetails führen zurück zum Podcast.
