@@ -72,6 +72,13 @@ Das [GitHub-Release v1.0.0](https://github.com/R-Win-94/podflow/releases/tag/v1.
 - [x] Sicherung, Export, Import, Teilen und Update-Suche ergänzen.
 - [x] Windows- und Linux-Pakete für die 1.0.x-Reihe veröffentlichen.
 
+### Nächstes Release – Export- und Update-Korrekturen
+
+- Beim Nutzerdaten-Export zwischen **Teilen** und **Speichern unter** wählen können.
+- Beim Programmstart automatisch nach Updates suchen.
+- Windows-Autoupdate korrigieren: Bei eingeschalteter automatischer Installation darf kein Browser geöffnet werden.
+- Die Option zum automatischen Herunterladen und Installieren ausblenden, wenn die Plattform keine eigenständige automatische Aktualisierung unterstützt.
+
 ### Release 3 – Android und echte Charts
 
 - Android-Support einschließlich gemeinsamer Erstellung des Projekt-Keystores.

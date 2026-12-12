@@ -73,6 +73,13 @@ The database is scoped to the browser origin. Clearing that origin's site data r
 - [x] Add backup, export, import, sharing, and update discovery.
 - [x] Publish Windows and Linux packages for the 1.0.x release line.
 
+### Next release – Export and update fixes
+
+- Offer both **Share** and **Save As** when exporting user data.
+- Check for updates at application startup.
+- Fix Windows automatic download and installation so it does not open the browser when automatic installation is enabled.
+- Hide the automatic download and installation option when the current platform does not support standalone in-app updates.
+
 ### Release 3 – Android and chart data
 
 - Android support, including a shared project keystore.
