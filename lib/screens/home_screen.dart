@@ -177,6 +177,28 @@ class _HomeScreenState extends State<HomeScreen> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.controller.availableUpdate != null) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.system_update),
+                    title: Text(
+                      strings.tr(
+                        'Neue Version {version} ist verfügbar.',
+                        params: {
+                          'version':
+                              widget.controller.availableUpdate!.version,
+                        },
+                      ),
+                    ),
+                    trailing: TextButton(
+                      onPressed:
+                          widget.controller.openAvailableUpdate,
+                      child: Text(strings.tr('Neue Version öffnen')),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               Card(
                 color: colorScheme.primaryContainer,
                 child: Padding(

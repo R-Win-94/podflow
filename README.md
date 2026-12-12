@@ -15,6 +15,7 @@ A calm, privacy-focused podcast player. Feeds and playback state stay on your de
 - **Local storage:** Feeds, episodes, settings, favourites, playback progress, and downloads are stored locally. Feed refreshes preserve user state (`is_favorite`, progress, `is_completed`, and bucket) as well as existing download paths.
 - **Web app:** The responsive browser version runs on the device and keeps its database in IndexedDB and preferences in browser storage. It streams audio but does not support offline audio downloads. RSS feeds must allow browser CORS requests.
 - **First run and data controls:** A guided onboarding appears for an empty library. An advanced settings section can remove all local user data.
+- **Updates and sharing:** PodFlow can check GitHub for updates and share podcasts or episodes by link, with downloaded episode audio supported on native platforms.
 - **Play audio:** Stream episodes or play downloads, pause and resume, move through a queue, skip, and adjust playback speed. Progress is saved, and a sleep timer is available.
 - **Listen offline:** Download individual episodes and remove downloads later.
 - **Background playback:** Android and iOS are configured for media notifications and background controls.

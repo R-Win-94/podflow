@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/now_playing_bar.dart';
+import '../services/share_service.dart';
 import 'episode_detail_screen.dart';
 
 class PodcastDetailScreen extends StatefulWidget {
@@ -53,6 +54,14 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: strings.tr('Podcast teilen'),
+            icon: const Icon(Icons.share),
+            onPressed: () => sharePodFlowText(
+              subject: feed.title,
+              text: '${feed.title}\n${feed.feedUrl}',
+            ),
+          ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(strings.tr('Abbrechen')),

@@ -23,6 +23,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       TextEditingController();
   final FocusNode _surpriseCountFocus = FocusNode();
   String _query = '';
+  bool _isExporting = false;
+  bool _isImporting = false;
 
   static const List<String> regionPresets = [
     'SN',
@@ -113,6 +115,103 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       );
+    }
+  }
+
+  Future<void> _exportUserData(BuildContext context) async {
+    if (_isExporting) return;
+    setState(() => _isExporting = true);
+    final strings = widget.controller.strings;
+    try {
+      await widget.controller.exportUserData();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.tr('Nutzerdaten-Export wurde erstellt.')),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${strings.tr('Nutzerdaten-Export fehlgeschlagen.')}: $error',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  Future<UserDataImportMode?> _chooseImportMode(
+    BuildContext context,
+  ) async {
+    final strings = widget.controller.strings;
+    return showDialog<UserDataImportMode>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.tr('Bestehende Daten behandeln')),
+        content: Text(
+          strings.tr(
+            'Die importierten Daten können bestehende Daten ersetzen oder mit ihnen zusammengeführt werden.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(strings.tr('Abbrechen')),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(
+              UserDataImportMode.merge,
+            ),
+            child: Text(strings.tr('Zusammenführen')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(
+              UserDataImportMode.replace,
+            ),
+            child: Text(strings.tr('Ersetzen')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _importUserData(BuildContext context) async {
+    if (_isImporting) return;
+    setState(() => _isImporting = true);
+    final strings = widget.controller.strings;
+    try {
+      final import = await widget.controller.pickUserDataImport();
+      if (!context.mounted || import == null) return;
+
+      final mode = widget.controller.hasExistingUserData
+          ? await _chooseImportMode(context)
+          : UserDataImportMode.replace;
+      if (!context.mounted || mode == null) return;
+
+      await widget.controller.importUserData(import, mode);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.tr('Nutzerdaten wurden wiederhergestellt.'),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${strings.tr('Wiederherstellung fehlgeschlagen.')}: $error',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isImporting = false);
     }
   }
 
@@ -213,6 +312,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ...settings.surpriseLanguages,
           'Überraschungsliste',
         ]);
+        final showUpdates = widget.controller.updateSearchSupported &&
+            _matches([
+              'update',
+              'updates',
+              'aktualisierung',
+              'aktualisieren',
+              'version',
+              'github',
+              'automatisch',
+            ]);
 
         return Scaffold(
           appBar: AppBar(
@@ -582,11 +691,94 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
+              if (showUpdates)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.tr('Updates'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: settings.updateCheckEnabled,
+                          title: Text(
+                            strings.tr('Automatisch nach Updates suchen'),
+                          ),
+                          onChanged:
+                              widget.controller.setUpdateCheckEnabled,
+                        ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: settings.updateAutoInstall,
+                          title: Text(
+                            strings.tr(
+                              'Updates automatisch herunterladen und installieren',
+                            ),
+                          ),
+                          subtitle: Text(
+                            strings.tr(
+                              'Sonst wirst du nur über die verfügbare neue Version benachrichtigt.',
+                            ),
+                          ),
+                          onChanged: settings.updateCheckEnabled
+                              ? widget.controller.setUpdateAutoInstall
+                              : null,
+                        ),
+                        const SizedBox(height: 8),
+                        FilledButton.icon(
+                          onPressed: () async {
+                            await widget.controller.checkForUpdate(
+                              showNoUpdate: true,
+                            );
+                            if (!context.mounted) return;
+                            final update =
+                                widget.controller.availableUpdate;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  update == null
+                                      ? strings.tr(
+                                          'PodFlow ist auf dem neuesten Stand.',
+                                        )
+                                      : strings.tr(
+                                          'Neue Version {version} ist verfügbar.',
+                                          params: {'version': update.version},
+                                        ),
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.system_update),
+                          label: Text(strings.tr('Jetzt nach Updates suchen')),
+                        ),
+                        if (widget.controller.availableUpdate != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: OutlinedButton.icon(
+                              onPressed:
+                                  widget.controller.openAvailableUpdate,
+                              icon: const Icon(Icons.open_in_new),
+                              label: Text(
+                                strings.tr('Neue Version öffnen'),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               if (!showLanguageAndFormality &&
                   !showColor &&
                   !showSortOrder &&
                   !showDefaultLimit &&
-                  !showSurprise)
+                  !showSurprise &&
+                  !showUpdates)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
@@ -597,6 +789,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(strings.tr('Erweitert')),
                 leading: const Icon(Icons.tune),
                 children: [
+                  ListTile(
+                    leading: _isExporting
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.archive_outlined),
+                    title: Text(strings.tr('Nutzerdaten exportieren')),
+                    subtitle: Text(
+                      strings.tr(
+                        'Einstellungen, Abos, Episoden und Offline-Downloads als ZIP speichern.',
+                      ),
+                    ),
+                    onTap: _isExporting
+                        ? null
+                        : () => _exportUserData(context),
+                  ),
+                  ListTile(
+                    leading: _isImporting
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.restore),
+                    title: Text(
+                      strings.tr('Wiederherstellung aus Datenexport-Datei'),
+                    ),
+                    subtitle: Text(
+                      strings.tr(
+                        'Nutzerdaten aus einer zuvor erstellten ZIP-Datei importieren.',
+                      ),
+                    ),
+                    onTap: _isImporting
+                        ? null
+                        : () => _importUserData(context),
+                  ),
                   ListTile(
                     leading: Icon(
                       Icons.delete_forever,

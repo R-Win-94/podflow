@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb, listEquals;
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../l10n/strings.dart';
 import '../models/app_settings.dart';
 import '../models/episode_item.dart';
@@ -17,6 +18,10 @@ import '../services/podflow_database.dart';
 import '../services/podcast_search_service.dart';
 import '../services/rss_feed_service.dart';
 import '../services/settings_storage.dart';
+import '../services/update_service.dart';
+import '../services/user_data_export_service.dart';
+
+enum UserDataImportMode { replace, merge }
 
 class PodFlowController extends ChangeNotifier {
   final SettingsStorage _storage = SettingsStorage();
@@ -54,6 +59,8 @@ class PodFlowController extends ChangeNotifier {
   String? _lastPlaybackError;
   bool _isLoadingAudio = false;
   bool _isSavingPlaybackProgress = false;
+  Timer? _updateCheckTimer;
+  PodFlowUpdateInfo? _availableUpdate;
 
   PodFlowSettings get settings => _settings;
   PodFlowStrings get strings => _strings;
@@ -90,8 +97,132 @@ class PodFlowController extends ChangeNotifier {
   Duration? get playbackDuration => _playbackDuration;
   Duration? get sleepTimerRemaining => _sleepTimerRemaining;
   String? get lastPlaybackError => _lastPlaybackError;
+  PodFlowUpdateInfo? get availableUpdate => _availableUpdate;
 
   double? downloadProgressFor(String episodeId) => _downloadProgress[episodeId];
+
+  Future<String?> exportUserData() async {
+    final service = const UserDataExportService();
+    final zip = await service.createZip(
+      settings: _settings,
+      feeds: _feeds,
+      episodes: _episodes,
+    );
+    final timestamp = DateTime.now().toIso8601String()
+        .replaceAll(':', '-')
+        .split('.')
+        .first;
+    return service.save(zip, 'podflow-nutzerdaten-$timestamp.zip');
+  }
+
+  bool get updateSearchSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux ||
+          defaultTargetPlatform == TargetPlatform.android);
+
+  void _scheduleUpdateCheck() {
+    _updateCheckTimer?.cancel();
+    if (!updateSearchSupported || !_settings.updateCheckEnabled) return;
+    Future<void>.microtask(checkForUpdate);
+    _updateCheckTimer = Timer.periodic(
+      const Duration(hours: 24),
+      (_) => checkForUpdate(),
+    );
+  }
+
+  Future<void> setUpdateCheckEnabled(bool enabled) async {
+    await _updateAndPersist(
+      _settings.copyWith(updateCheckEnabled: enabled),
+    );
+    if (enabled) {
+      _scheduleUpdateCheck();
+    } else {
+      _updateCheckTimer?.cancel();
+      _availableUpdate = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setUpdateAutoInstall(bool enabled) async {
+    await _updateAndPersist(
+      _settings.copyWith(updateAutoInstall: enabled),
+    );
+  }
+
+  Future<void> checkForUpdate({bool showNoUpdate = false}) async {
+    if (!updateSearchSupported) return;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final update = await checkForPodFlowUpdate(info.version);
+      _availableUpdate = update;
+      notifyListeners();
+      if (update != null && _settings.updateAutoInstall) {
+        final path = await downloadAndPreparePodFlowUpdate(update);
+        if (path != null && defaultTargetPlatform == TargetPlatform.windows) {
+          await executePodFlowUpdater(path);
+        }
+      }
+    } catch (_) {
+      if (showNoUpdate) rethrow;
+    }
+  }
+
+  Future<void> openAvailableUpdate() async {
+    final update = _availableUpdate;
+    if (update == null) return;
+    await openPodFlowRelease(update);
+  }
+
+  bool get hasExistingUserData =>
+      _feeds.isNotEmpty || _episodes.isNotEmpty ||
+      _settings.onboardingCompleted;
+
+  Future<UserDataImport?> pickUserDataImport() async {
+    const service = UserDataExportService();
+    final bytes = await service.pickAndReadArchive();
+    if (bytes == null) return null;
+    return service.readZip(bytes);
+  }
+
+  Future<void> importUserData(
+    UserDataImport import,
+    UserDataImportMode mode,
+  ) async {
+    const service = UserDataExportService();
+    final restoredDownloads =
+        await service.restoreDownloads(import);
+    var episodes = import.episodes.map((episode) {
+      final restoredPath = restoredDownloads[episode.id];
+      return restoredPath == null
+          ? episode
+          : episode.copyWith(downloadPath: restoredPath);
+    }).toList();
+
+    if (mode == UserDataImportMode.replace) {
+      await clearAllUserData();
+    }
+
+    await _storage.saveSettings(import.settings);
+    _settings = import.settings;
+    _strings = await PodFlowStrings.load(
+      language: _settings.language,
+      formality: _settings.formality,
+    );
+
+    for (final feed in import.feeds) {
+      await _database.upsertFeed(feed);
+    }
+    if (mode == UserDataImportMode.replace) {
+      await _database.upsertEpisodes(episodes);
+    } else {
+      await _database.upsertEpisodesPreservingUserState(episodes);
+    }
+
+    await reloadFromDatabase();
+    _shouldShowOnboarding = false;
+    notifyListeners();
+  }
 
   bool canPlayEpisode(EpisodeItem episode) => _hasPlayableSource(episode);
 
@@ -268,6 +399,9 @@ class PodFlowController extends ChangeNotifier {
     _isLoaded = true;
     notifyListeners();
 
+    if (_settings.updateCheckEnabled) {
+      _scheduleUpdateCheck();
+    }
     Future<void>.microtask(refreshAllFeeds);
   }
 
@@ -1279,6 +1413,7 @@ class PodFlowController extends ChangeNotifier {
   void dispose() {
     _sleepTimer?.cancel();
     _sleepTimerTicker?.cancel();
+    _updateCheckTimer?.cancel();
     unawaited(_disposeResources());
     super.dispose();
   }

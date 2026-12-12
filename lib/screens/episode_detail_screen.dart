@@ -3,6 +3,7 @@ import '../models/episode_item.dart';
 import '../models/podcast_feed.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/now_playing_bar.dart';
+import '../services/share_service.dart';
 import 'podcast_detail_screen.dart';
 
 class EpisodeDetailScreen extends StatelessWidget {
@@ -55,6 +56,27 @@ class EpisodeDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(episode.podcastName),
             actions: [
+              IconButton(
+                tooltip: strings.tr('Episode teilen'),
+                icon: const Icon(Icons.share),
+                onPressed: () {
+                  final text = [
+                    episode.title,
+                    episode.podcastName,
+                    if (episode.audioUrl?.trim().isNotEmpty == true)
+                      episode.audioUrl!,
+                  ].join('\n');
+                  if (episode.downloadPath != null) {
+                    sharePodFlowFile(
+                      subject: episode.title,
+                      text: text,
+                      filePath: episode.downloadPath!,
+                    );
+                  } else {
+                    sharePodFlowText(subject: episode.title, text: text);
+                  }
+                },
+              ),
               IconButton(
                 tooltip: strings.savedEpisodes,
                 icon: Icon(

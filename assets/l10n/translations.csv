@@ -110,6 +110,29 @@ Alle Daten löschen|Alle Daten löschen|Delete all data|Tout supprimer
 Alle Nutzerdaten löschen|Alle Nutzerdaten löschen|Delete all user data|Supprimer toutes les données utilisateur
 Löscht Abos, Episoden, Einstellungen und Offline-Downloads.|Löscht Abos, Episoden, Einstellungen und Offline-Downloads.|Deletes subscriptions, episodes, settings, and offline downloads.|Supprime les abonnements, épisodes, paramètres et téléchargements hors ligne.
 Alle Nutzerdaten wurden gelöscht.|Alle Nutzerdaten wurden gelöscht.|All user data has been deleted.|Toutes les données utilisateur ont été supprimées.
+Nutzerdaten exportieren|Nutzerdaten exportieren|Export user data|Exporter les données utilisateur
+Einstellungen, Abos, Episoden und Offline-Downloads als ZIP speichern.|Einstellungen, Abos, Episoden und Offline-Downloads als ZIP speichern.|Save settings, subscriptions, episodes, and offline downloads as a ZIP file.|Enregistrer les paramètres, abonnements, épisodes et téléchargements hors ligne dans un fichier ZIP.
+Nutzerdaten-Export wurde erstellt.|Nutzerdaten-Export wurde erstellt.|User data export created.|L'export des données utilisateur a été créé.
+Nutzerdaten-Export fehlgeschlagen.|Nutzerdaten-Export fehlgeschlagen.|User data export failed.|Échec de l'export des données utilisateur.
+Episode teilen|Episode teilen|Share episode|Partager l'épisode
+Podcast teilen|Podcast teilen|Share podcast|Partager le podcast
+Updates|Updates|Updates|Mises à jour
+Automatisch nach Updates suchen|Automatisch nach Updates suchen|Automatically check for updates|Rechercher automatiquement les mises à jour
+Updates automatisch herunterladen und installieren|Updates automatisch herunterladen und installieren|Automatically download and install updates|Télécharger et installer automatiquement les mises à jour
+Sonst wirst du nur über die verfügbare neue Version benachrichtigt.|Sonst wirst du nur über die verfügbare neue Version benachrichtigt.|Otherwise, you will only be notified about a new version.|Sinon, vous serez simplement informé lorsqu'une nouvelle version est disponible.
+Jetzt nach Updates suchen|Jetzt nach Updates suchen|Check for updates now|Rechercher les mises à jour maintenant
+Neue Version öffnen|Neue Version öffnen|Open new version|Ouvrir la nouvelle version
+PodFlow ist auf dem neuesten Stand.|PodFlow ist auf dem neuesten Stand.|PodFlow is up to date.|PodFlow est à jour.
+Neue Version {version} ist verfügbar.|Neue Version {version} ist verfügbar.|New version {version} is available.|La nouvelle version {version} est disponible.
+Wiederherstellung aus Datenexport-Datei|Wiederherstellung aus Datenexport-Datei|Restore from data export file|Restaurer à partir du fichier d'exportation
+Bereits Daten auf einem anderen Gerät?|Bereits Daten auf einem anderen Gerät?|Already have data from another device?|Vous avez déjà des données sur un autre appareil ?
+Nutzerdaten aus einer zuvor erstellten ZIP-Datei importieren.|Nutzerdaten aus einer zuvor erstellten ZIP-Datei importieren.|Import user data from a previously created ZIP file.|Importer les données utilisateur depuis un fichier ZIP précédent.
+Bestehende Daten behandeln|Bestehende Daten behandeln|Handle existing data|Gérer les données existantes
+Die importierten Daten können bestehende Daten ersetzen oder mit ihnen zusammengeführt werden.|Die importierten Daten können bestehende Daten ersetzen oder mit ihnen zusammengeführt werden.|Imported data can replace existing data or be merged with it.|Les données importées peuvent remplacer les données existantes ou être fusionnées avec elles.
+Zusammenführen|Zusammenführen|Merge|Fusionner
+Ersetzen|Ersetzen|Replace|Remplacer
+Nutzerdaten wurden wiederhergestellt.|Nutzerdaten wurden wiederhergestellt.|User data has been restored.|Les données utilisateur ont été restaurées.
+Wiederherstellung fehlgeschlagen.|Wiederherstellung fehlgeschlagen.|Restore failed.|Échec de la restauration.
 Löschen fehlgeschlagen.|Löschen fehlgeschlagen.|Could not delete the data.|Échec de la suppression des données.
 Unbekanntes Datum|Unbekanntes Datum|Unknown date|Date inconnue
 Gerade eben|Grad eben|Just now|À l'instant

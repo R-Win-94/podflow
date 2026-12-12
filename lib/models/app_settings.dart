@@ -28,6 +28,8 @@ class PodFlowSettings {
   final List<String> surpriseLanguages;
   final int surprisePodcastCount;
   final bool onboardingCompleted;
+  final bool updateCheckEnabled;
+  final bool updateAutoInstall;
 
   const PodFlowSettings({
     this.language = 'Deutsch',
@@ -46,6 +48,8 @@ class PodFlowSettings {
     this.surpriseLanguages = const [],
     this.surprisePodcastCount = 3,
     this.onboardingCompleted = false,
+    this.updateCheckEnabled = true,
+    this.updateAutoInstall = false,
   });
 
   static String defaultRegionForLanguage(String language) {
@@ -81,6 +85,8 @@ class PodFlowSettings {
     List<String>? surpriseLanguages,
     int? surprisePodcastCount,
     bool? onboardingCompleted,
+    bool? updateCheckEnabled,
+    bool? updateAutoInstall,
   }) {
     return PodFlowSettings(
       language: language ?? this.language,
@@ -102,6 +108,8 @@ class PodFlowSettings {
       surpriseLanguages: surpriseLanguages ?? this.surpriseLanguages,
       surprisePodcastCount: surprisePodcastCount ?? this.surprisePodcastCount,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      updateCheckEnabled: updateCheckEnabled ?? this.updateCheckEnabled,
+      updateAutoInstall: updateAutoInstall ?? this.updateAutoInstall,
     );
   }
 
@@ -123,6 +131,8 @@ class PodFlowSettings {
       'surpriseLanguages': surpriseLanguages,
       'surprisePodcastCount': surprisePodcastCount,
       'onboardingCompleted': onboardingCompleted,
+      'updateCheckEnabled': updateCheckEnabled,
+      'updateAutoInstall': updateAutoInstall,
     };
   }
 
@@ -257,6 +267,12 @@ class PodFlowSettings {
       surprisePodcastCount: parsedSurpriseCount,
       onboardingCompleted: json['onboardingCompleted'] is bool
           ? json['onboardingCompleted'] as bool
+          : false,
+      updateCheckEnabled: json['updateCheckEnabled'] is bool
+          ? json['updateCheckEnabled'] as bool
+          : true,
+      updateAutoInstall: json['updateAutoInstall'] is bool
+          ? json['updateAutoInstall'] as bool
           : false,
     );
   }

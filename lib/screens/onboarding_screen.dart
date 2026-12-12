@@ -31,6 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<String> _languages = [];
   int _page = 0;
   bool _isFinishing = false;
+  bool _isImporting = false;
 
   @override
   void initState() {
@@ -60,6 +61,75 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _topics.add(topic);
       _topicController.clear();
     });
+  }
+
+  Future<UserDataImportMode?> _chooseImportMode() async {
+    final strings = widget.controller.strings;
+    return showDialog<UserDataImportMode>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.tr('Bestehende Daten behandeln')),
+        content: Text(
+          strings.tr(
+            'Die importierten Daten können bestehende Daten ersetzen oder mit ihnen zusammengeführt werden.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(strings.tr('Abbrechen')),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(
+              UserDataImportMode.merge,
+            ),
+            child: Text(strings.tr('Zusammenführen')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(
+              UserDataImportMode.replace,
+            ),
+            child: Text(strings.tr('Ersetzen')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _restoreFromExport(BuildContext context) async {
+    if (_isImporting) return;
+    setState(() => _isImporting = true);
+    final strings = widget.controller.strings;
+    try {
+      final import = await widget.controller.pickUserDataImport();
+      if (!mounted || import == null) return;
+
+      final mode = widget.controller.hasExistingUserData
+          ? await _chooseImportMode()
+          : UserDataImportMode.replace;
+      if (!context.mounted || mode == null) return;
+
+      await widget.controller.importUserData(import, mode);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.tr('Nutzerdaten wurden wiederhergestellt.'),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${strings.tr('Wiederherstellung fehlgeschlagen.')}: $error',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isImporting = false);
+    }
   }
 
   Future<void> _finish() async {
@@ -142,6 +212,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 AccentColorPicker(
                   selectedColor: settings.seedColor,
                   onColorSelected: widget.controller.setSeedColor,
+                ),
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 12),
+                Text(
+                  strings.tr('Bereits Daten auf einem anderen Gerät?'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _isImporting
+                      ? null
+                      : () => _restoreFromExport(context),
+                  icon: _isImporting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.restore),
+                  label: Text(
+                    strings.tr('Wiederherstellung aus Datenexport-Datei'),
+                  ),
                 ),
               ],
             ),
