@@ -58,23 +58,47 @@ Das [GitHub-Release v1.0.0](https://github.com/R-Win-94/podflow/releases/tag/v1.
 
 ## Roadmap
 
-### Vor Release 1 / Release 1 – Erstes Release
+### Release 1 – Veröffentlicht
 
-- [x] Lokalisierung vervollständigen und fehlerhafte bzw. uneinheitliche Übersetzungen beheben.
-- [x] Eine Onboarding-Seite für neue Nutzerinnen und Nutzer ergänzen.
-- [x] Überraschungsliste nach Themen, Sprachen und Podcast-Anzahl konfigurierbar machen.
-- [x] PodFlow als erstes Release veröffentlichen.
+- [x] Lokalisierung und Onboarding vervollständigen.
+- [x] Erste Desktop- und Web-Releases veröffentlichen.
 
-### Release 2 – Zweites Release
+### Release 2 – Veröffentlicht
 
-- Sicherungs- und Exportfunktion für lokal gespeicherte Daten ergänzen.
-- Zweites Release veröffentlichen.
+- [x] Sicherung, Export, Import, Teilen und Update-Suche ergänzen.
+- [x] Windows- und Linux-Pakete für die 1.0.x-Reihe veröffentlichen.
 
-### Release 3 – Drittes Release
+### Release 3 – Android und echte Charts
 
-- Netzwerk-Synchronisierung von Nutzerdaten implementieren.
-- Drittes Release veröffentlichen.
+- Android-Support einschließlich gemeinsamer Erstellung des Projekt-Keystores.
+- Sample-Regionalcharts durch echte Top-100-Podcast-Charts für Land und Sprachraum ersetzen.
+- Kleine Regionen in Einstellungen und Onboarding durch Länder ersetzen.
 
-### Release 4 / Später
+### Release 4 – Drittanbieter-Konten und YouTube
 
-- Drittanbieter-Accounts als optionale Möglichkeit zur Synchronisierung integrieren.
+- Optionale Datenspeicherung in Drittanbieter-Konten, beginnend mit Google.
+- YouTube-Kanäle und Folgen importieren – mit und ohne YouTube-Anmeldung.
+- Bei Anmeldung abonnierte YouTube-Kanäle einzeln als Podcasts auswählbar machen; ohne Videoplayer.
+
+### Release 5 – Informationen und Hilfe
+
+- In-App-„About“-Seite mit Repository-Links, Mitwirkenden sowie PodFlow- und Open-Source-Lizenzen.
+- „Hilfe“-Button im Hauptmenü zum GitHub-Wiki.
+- Das Wiki bei neuen Funktionen automatisch ergänzen und pflegen.
+
+### Release 6 – Private Synchronisation
+
+- Sichere Peer-to-Peer-Synchronisation über alle Plattformen.
+- Onboarding und Einstellungen für P2P-Einrichtung und Datenschutz steuern.
+
+### Release 7 – Personalisierung und Update-Erlebnis
+
+- „Update-Party“ für künftige Releases mit einfacher Übersicht aller Neuerungen.
+- Eigene Akzentfarbe in Onboarding und Einstellungen ergänzen.
+- Tastaturbedienung, Barrierefreiheit und hohen Kontrast verbessern.
+
+### Laufende Qualitätsplanung
+
+- Automatisierte Update-Prüfung für alle unterstützten Installer.
+- Breitere Lokalisierung und Übersetzungsprüfung.
+- Diagnosen zur Release-Stabilität, Integritätsprüfung von Sicherungen und absturzsichere Wiederherstellung.

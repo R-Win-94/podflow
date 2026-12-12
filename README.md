@@ -59,23 +59,47 @@ The database is scoped to the browser origin. Clearing that origin's site data r
 
 ## Roadmap
 
-### Before Release 1 / Release 1 – First release
+### Release 1 – Released
 
-- [x] Complete localization and fix incorrect or inconsistent translations.
-- [x] Add an onboarding page for new users.
-- [x] Make the Surprise List configurable by topic, language, and podcast count.
-- [x] Publish PodFlow as the first release.
+- [x] Complete localization and onboarding.
+- [x] Publish the first desktop and web releases.
 
-### Release 2 – Second release
+### Release 2 – Released
 
-- Add backup and export for locally stored data.
-- Publish the second release.
+- [x] Add backup, export, import, sharing, and update discovery.
+- [x] Publish Windows and Linux packages for the 1.0.x release line.
 
-### Release 3 – Third release
+### Release 3 – Android and chart data
 
-- Implement network sync for user data.
-- Publish the third release.
+- Android support, including a shared project keystore.
+- Replace sample regional charts with live Top-100 podcast charts for the user's country and language area.
+- Replace small-region choices in settings and onboarding with countries.
 
-### Release 4 / Later
+### Release 4 – Account and YouTube integration
 
-- Integrate third-party accounts as an optional way to sync.
+- Optional third-party account storage, starting with Google.
+- Import YouTube channels and episodes, with or without YouTube sign-in.
+- Let signed-in users select subscribed channels to hear as podcasts, without a video player.
+
+### Release 5 – Information and discovery
+
+- Add an in-app About page with repository links, contributors, and PodFlow/open-source licenses.
+- Add a Help button in the main menu linking to a GitHub Wiki.
+- Create and maintain the wiki automatically as features are added.
+
+### Release 6 – Private synchronization
+
+- Secure peer-to-peer synchronization across platforms.
+- Update onboarding and settings for P2P setup and privacy controls.
+
+### Release 7 – Personalization and update experience
+
+- Add an Update Party for future releases with a simple overview of new features.
+- Add user-selected custom accent colours in onboarding and settings.
+- Improve keyboard, accessibility, and high-contrast support.
+
+### Ongoing quality backlog
+
+- Automated update testing across all supported installers.
+- Broader localization and translation review.
+- Release-health diagnostics, backup integrity checks, and crash-safe recovery.

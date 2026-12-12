@@ -56,26 +56,59 @@ class EpisodeDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(episode.podcastName),
             actions: [
-              IconButton(
+              PopupMenuButton<String>(
                 tooltip: strings.tr('Episode teilen'),
                 icon: const Icon(Icons.share),
-                onPressed: () {
+                onSelected: (value) async {
                   final text = [
                     episode.title,
                     episode.podcastName,
                     if (episode.audioUrl?.trim().isNotEmpty == true)
                       episode.audioUrl!,
                   ].join('\n');
-                  if (episode.downloadPath != null) {
+                  if (value == 'share_audio' &&
+                      episode.downloadPath != null) {
                     sharePodFlowFile(
                       subject: episode.title,
                       text: text,
                       filePath: episode.downloadPath!,
                     );
-                  } else {
+                  } else if (value == 'share_link') {
                     sharePodFlowText(subject: episode.title, text: text);
+                  } else if (value == 'save_link') {
+                    await savePodFlowText(
+                      subject: episode.title,
+                      text: text,
+                      fileName: '${episode.title}.txt',
+                    );
+                  } else if (value == 'save_audio' &&
+                      episode.downloadPath != null) {
+                    await savePodFlowFile(
+                      subject: episode.title,
+                      filePath: episode.downloadPath!,
+                    );
                   }
                 },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'share_link',
+                    child: Text(strings.tr('Link teilen')),
+                  ),
+                  if (episode.downloadPath != null)
+                    PopupMenuItem(
+                      value: 'share_audio',
+                      child: Text(strings.tr('Audiodatei teilen')),
+                    ),
+                  PopupMenuItem(
+                    value: 'save_link',
+                    child: Text(strings.tr('Link speichern unter')),
+                  ),
+                  if (episode.downloadPath != null)
+                    PopupMenuItem(
+                      value: 'save_audio',
+                      child: Text(strings.tr('Audiodatei speichern unter')),
+                    ),
+                ],
               ),
               IconButton(
                 tooltip: strings.savedEpisodes,

@@ -54,14 +54,6 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: strings.tr('Podcast teilen'),
-            icon: const Icon(Icons.share),
-            onPressed: () => sharePodFlowText(
-              subject: feed.title,
-              text: '${feed.title}\n${feed.feedUrl}',
-            ),
-          ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(strings.tr('Abbrechen')),
@@ -127,6 +119,32 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
           appBar: AppBar(
             title: Text(feed.title),
             actions: [
+              PopupMenuButton<String>(
+                tooltip: strings.tr('Podcast teilen'),
+                icon: const Icon(Icons.share),
+                onSelected: (value) {
+                  final text = '${feed.title}\n${feed.feedUrl}';
+                  if (value == 'share') {
+                    sharePodFlowText(subject: feed.title, text: text);
+                  } else {
+                    savePodFlowText(
+                      subject: feed.title,
+                      text: text,
+                      fileName: '${feed.title}.txt',
+                    );
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'share',
+                    child: Text(strings.tr('Link teilen')),
+                  ),
+                  PopupMenuItem(
+                    value: 'save',
+                    child: Text(strings.tr('Link speichern unter')),
+                  ),
+                ],
+              ),
               if (!feed.isSurprise) ...[
                 IconButton(
                   tooltip: strings.favoriteShows,

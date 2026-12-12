@@ -1,7 +1,7 @@
 name: podflow
 description: "A calm, privacy-focused cross-platform podcast player."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.6.0
