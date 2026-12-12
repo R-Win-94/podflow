@@ -39,7 +39,7 @@ When refreshed, the Surprise List finds random podcasts matching the selected to
 
 ## Release builds
 
-The [v1.0.0 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.0.0) includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android release signing awaits a user-provided keystore. Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
+The [v1.0.3 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.0.3) includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android release signing awaits a user-provided keystore. Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
 
 ## Getting started
 

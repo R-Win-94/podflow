@@ -58,7 +58,7 @@ Die Datenbank gilt nur für den jeweiligen Browser-Origin. Beim Löschen der Web
 
 ## Release-Builds
 
-Das [GitHub-Release v1.0.0](https://github.com/R-Win-94/podflow/releases/tag/v1.0.0) enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android-Releases benötigen noch einen vom Nutzer bereitgestellten Keystore. Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
+Das [GitHub-Release v1.0.3](https://github.com/R-Win-94/podflow/releases/tag/v1.0.3) enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android-Releases benötigen noch einen vom Nutzer bereitgestellten Keystore. Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
 
 ## Roadmap
 

@@ -1,4 +1,6 @@
-# PodFlow 1.0 release
+# PodFlow 1.0.x release
+
+The current native release is **v1.0.3**.
 
 The GitHub Actions workflow in `.github/workflows/release.yml` builds the available native release artifacts on native runners. It runs tests and static analysis first. Pushing a `v*` tag builds the packages and publishes a GitHub release containing those artifacts. To retry a failed build without moving its version tag, push a `release-vX.Y.Z-retry-N` helper tag; the workflow publishes its artifacts to the matching existing `vX.Y.Z` release tag. `workflow_dispatch` can be used to exercise the Windows/Linux packaging without publishing a release.
 
@@ -39,11 +41,13 @@ For base64 encoding, use a trusted local machine and store the result directly i
 
 ## Release checklist
 
-1. Keep the existing placeholder app icons until replacement artwork is available.
-2. Review third-party license and attribution obligations for packaged dependencies, especially the Linux Media Kit/audio libraries.
-3. Decide whether to add Authenticode signing for Windows and signing for Linux artifacts before public distribution.
-4. For a new native release, push its version tag (for example, `v1.0.1`) and wait for every included workflow job to pass.
-5. Install and smoke-test each included artifact on its target platform, then verify the published GitHub release.
-6. For the web app, use Edge or Vivaldi on desktop and test a phone/tablet-sized viewport. Confirm IndexedDB data survives reloads; clear browser site data to reset it.
+1. Set the new application version in `pubspec.yaml` and update `README.md`, `README.de.md`, and `docs/release.md` to reference the matching release tag.
+2. Run `flutter test` and ensure `test/release_metadata_test.dart` confirms that the version references are synchronized.
+3. Keep the existing placeholder app icons until replacement artwork is available.
+4. Review third-party license and attribution obligations for packaged dependencies, especially the Linux Media Kit/audio libraries.
+5. Decide whether to add Authenticode signing for Windows and signing for Linux artifacts before public distribution.
+6. For a new native release, push its version tag (for example, `v1.0.4`) and wait for every included workflow job to pass.
+7. Install and smoke-test each included artifact on its target platform, then verify the published GitHub release.
+8. For the web app, use Edge or Vivaldi on desktop and test a phone/tablet-sized viewport. Confirm IndexedDB data survives reloads; clear browser site data to reset it.
 
 Linux and Windows ARM64 packages cannot be built on the current Windows x64 workstation; the workflow delegates them to native GitHub-hosted runners. Flutter 3.50.1 does not publish prebuilt ARM64 host SDK archives, so those runners bootstrap from the exact 3.50.1 Flutter source tag instead. The web app stores its SQLite database in IndexedDB and preferences in browser storage. It runs without a server-side backend, but RSS and search requests require CORS permission from their providers; streaming also requires an internet connection. Offline audio downloads are not available in the web build.
