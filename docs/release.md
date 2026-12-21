@@ -21,7 +21,7 @@ The workflow pins Flutter 3.50.1 to match the current project toolchain. Update 
 
 Flutter no longer supports 32-bit x86 Linux desktop builds. Linux targets are therefore x86_64 and ARM64 only. The Flatpak package uses the GNOME 51 runtime, which users obtain from Flathub. The AppImage bundles the Flutter app but relies on the host's compatible glibc and GTK 3 libraries.
 
-Android APK/App Bundle builds are enabled when the repository signing secrets listed below are configured. The release workflow skips Android packaging when signing secrets are absent. Native macOS, iOS, and iPadOS builds are not planned upstream; a community fork with Apple Developer signing access can provide them.
+Android APK/App Bundle builds require the repository signing secrets listed below. For `v*` and `release-v*` tags, the release workflow fails instead of publishing a release without signed Android packages. Workflow dispatch runs may skip Android packaging when signing secrets are absent. Native macOS, iOS, and iPadOS builds are not planned upstream; a community fork with Apple Developer signing access can provide them.
 
 The Windows installers are not Authenticode-signed yet and may trigger SmartScreen warnings. The AppImage and Flatpak artifacts are also not cryptographically signed by this workflow.
 

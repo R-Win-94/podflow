@@ -93,7 +93,12 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Android signing secrets are not configured; signed Android packages will be skipped."
+            echo "Android signing secrets are not configured."
+            if [[ "$GITHUB_REF" == refs/tags/v* || "$GITHUB_REF" == refs/tags/release-v* ]]; then
+              echo "::error::Android signing secrets are required for every versioned release."
+              exit 1
+            fi
+            echo "Signed Android packages are skipped for this workflow_dispatch run."
           fi
       - name: Prepare release keystore
         if: steps.signing.outputs.ready == 'true'
