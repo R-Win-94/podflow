@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/accent_color_picker.dart';
+import '../models/country_catalog.dart';
 import 'discover_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -13,22 +14,11 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _podcastLanguages = [
-    'Deutsch',
-    'Säggssch',
-    'English(UK)',
-    'Francais',
-    'Español',
-    'Italiano',
-    'Português',
-    'Nederlands',
-    '日本語',
-  ];
-
   final PageController _pageController = PageController();
   final TextEditingController _topicController = TextEditingController();
   final List<String> _topics = [];
   final List<String> _languages = [];
+  final List<String> _chartLanguages = [];
   int _page = 0;
   bool _isFinishing = false;
   bool _isImporting = false;
@@ -40,6 +30,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _languages.addAll(
       widget.controller.settings.surpriseLanguages
           .where((language) => language != widget.controller.settings.language),
+    );
+    _languages.addAll(
+      widget.controller.settings.chartLanguages.where((language) =>
+          !_languages.contains(language) &&
+          language != widget.controller.settings.language),
     );
   }
 
@@ -141,6 +136,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             .where(
                 (language) => language != widget.controller.settings.language)
             .toList(),
+        regionCode: widget.controller.settings.regionCode,
+        chartLanguages: _chartLanguages,
       );
     } catch (error) {
       if (!mounted) return;
@@ -213,6 +210,64 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   selectedColor: settings.seedColor,
                   onColorSelected: widget.controller.setSeedColor,
                 ),
+                if (settings.language == 'Deutsch') ...[
+                  const SizedBox(height: 18),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings.tr('Sächsischer Dialekt')),
+                    subtitle: Text(
+                      strings.tr(
+                        'Nutzt die Säggssch-Texte für die deutsche Oberfläche.',
+                      ),
+                    ),
+                    value: settings.saxonDialect,
+                    onChanged: widget.controller.setSaxonDialect,
+                  ),
+                ],
+                const SizedBox(height: 24),
+                Text(
+                  strings.tr('Land für nationale Charts'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Autocomplete<PodFlowCountry>(
+                  optionsBuilder: (textEditingValue) {
+                    final query = textEditingValue.text.toLowerCase();
+                    return podFlowCountries.where((country) {
+                      final name = country
+                          .nameForLanguage(
+                            settings.language,
+                          )
+                          .toLowerCase();
+                      return query.isEmpty ||
+                          name.contains(query) ||
+                          country.code.toLowerCase().contains(query);
+                    });
+                  },
+                  displayStringForOption: (country) =>
+                      '${country.nameForLanguage(settings.language)} (${country.code})',
+                  onSelected: (country) {
+                    widget.controller.setRegionCode(country.code);
+                  },
+                  fieldViewBuilder:
+                      (context, controller, focusNode, onSubmitted) {
+                    final selected = podFlowCountryForCode(settings.regionCode);
+                    if (controller.text.isEmpty && selected != null) {
+                      controller.text =
+                          '${selected.nameForLanguage(settings.language)} (${selected.code})';
+                    }
+                    return TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: InputDecoration(
+                        labelText: strings.tr('Land suchen'),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const Icon(Icons.search),
+                      ),
+                      onSubmitted: (_) => onSubmitted(),
+                    );
+                  },
+                ),
                 const SizedBox(height: 24),
                 const Divider(),
                 const SizedBox(height: 12),
@@ -222,9 +277,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: _isImporting
-                      ? null
-                      : () => _restoreFromExport(context),
+                  onPressed:
+                      _isImporting ? null : () => _restoreFromExport(context),
                   icon: _isImporting
                       ? const SizedBox(
                           width: 18,
@@ -281,30 +335,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  strings.tr('Weitere Podcast-Sprachen'),
+                  strings.tr('Weitere Sprachen'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 4,
-                  children: _podcastLanguages
-                      .where((language) => language != settings.language)
-                      .map((language) {
-                    return FilterChip(
-                      label: Text(strings.languageDisplayName(language)),
-                      selected: _languages.contains(language),
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _languages.add(language);
-                          } else {
-                            _languages.remove(language);
-                          }
-                        });
-                      },
-                    );
-                  }).toList(),
+                  children: [
+                    FilterChip(
+                      label: Text(
+                        '${strings.languageDisplayName(chartLanguageForUiLanguage(settings.language))} (${strings.tr('Muttersprache')})',
+                      ),
+                      selected: true,
+                      onSelected: null,
+                    ),
+                    ...podFlowChartLanguages
+                        .where((language) =>
+                            language !=
+                            chartLanguageForUiLanguage(settings.language))
+                        .map((language) {
+                      return FilterChip(
+                        label: Text(strings.languageDisplayName(language)),
+                        selected: _languages.contains(language),
+                        onSelected: (selected) {
+                          setState(() {
+                            if (selected) {
+                              _languages.add(language);
+                            } else {
+                              _languages.remove(language);
+                            }
+                          });
+                        },
+                      );
+                    }),
+                  ],
                 ),
               ],
             ),
@@ -354,25 +419,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       if (_page > 0)
-                        TextButton(
-                          onPressed: _isFinishing
-                              ? null
-                              : () => _pageController.previousPage(
-                                    duration: const Duration(milliseconds: 220),
-                                    curve: Curves.easeOut,
-                                  ),
-                          child: Text(strings.tr('Zurück')),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: _isFinishing
+                                  ? null
+                                  : () => _pageController.previousPage(
+                                        duration:
+                                            const Duration(milliseconds: 220),
+                                        curve: Curves.easeOut,
+                                      ),
+                              child: Text(strings.tr('Zurück')),
+                            ),
+                          ),
                         )
                       else
                         const SizedBox.shrink(),
-                      FilledButton(
-                        onPressed: _isFinishing ? null : _goNext,
-                        child: Text(
-                          _isFinishing
-                              ? strings.tr('Wird eingerichtet')
-                              : _page == pages.length - 1
-                                  ? strings.tr('Einrichtung abschließen')
-                                  : strings.tr('Weiter'),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton(
+                            onPressed: _isFinishing ? null : _goNext,
+                            child: Text(
+                              _isFinishing
+                                  ? strings.tr('Wird eingerichtet')
+                                  : _page == pages.length - 1
+                                      ? strings.tr('Einrichtung abschließen')
+                                      : strings.tr('Weiter'),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
                       ),
                     ],

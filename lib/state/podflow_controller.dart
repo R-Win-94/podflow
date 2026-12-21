@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../l10n/strings.dart';
 import '../models/app_settings.dart';
+import '../models/country_catalog.dart';
 import '../models/episode_item.dart';
 import '../models/podcast_feed.dart';
 import '../services/episode_download_service.dart';
@@ -231,6 +232,7 @@ class PodFlowController extends ChangeNotifier {
     _strings = await PodFlowStrings.load(
       language: _settings.language,
       formality: _settings.formality,
+      saxonDialect: _settings.saxonDialect,
     );
 
     for (final feed in import.feeds) {
@@ -398,6 +400,7 @@ class PodFlowController extends ChangeNotifier {
     final loadedStrings = await PodFlowStrings.load(
       language: _settings.language,
       formality: _settings.formality,
+      saxonDialect: _settings.saxonDialect,
     );
     if (!loadedStrings.availableLanguages.contains(_settings.language)) {
       final fallbackLang = loadedStrings.availableLanguages.isNotEmpty
@@ -409,6 +412,7 @@ class PodFlowController extends ChangeNotifier {
     _strings = loadedStrings.withConfig(
       language: _settings.language,
       formality: _settings.formality,
+      saxonDialect: _settings.saxonDialect,
     );
 
     await _database.seedSampleDataIfEmpty(
@@ -1231,6 +1235,7 @@ class PodFlowController extends ChangeNotifier {
     _strings = _strings.withConfig(
       language: _settings.language,
       formality: _settings.formality,
+      saxonDialect: _settings.saxonDialect,
     );
     notifyListeners();
     await _storage.saveSettings(_settings);
@@ -1244,13 +1249,23 @@ class PodFlowController extends ChangeNotifier {
         ? PodFlowSettings.defaultRegionForLanguage(language)
         : _settings.regionCode;
 
+    final nextMotherLanguage = chartLanguageForUiLanguage(language);
+    final previousMotherLanguage =
+        chartLanguageForUiLanguage(_settings.language);
+    final chartLanguages = _settings.chartLanguages
+        .where((selected) =>
+            selected != previousMotherLanguage && selected != language)
+        .toList()
+      ..remove(nextMotherLanguage);
     await _updateAndPersist(
       _settings.copyWith(
         language: language,
+        saxonDialect: language == 'Deutsch' ? _settings.saxonDialect : false,
         regionCode: nextRegion,
         surpriseLanguages: _settings.surpriseLanguages
             .where((selected) => selected != language)
             .toList(),
+        chartLanguages: chartLanguages,
       ),
     );
     await _refreshSurpriseAfterSettingsChange();
@@ -1294,6 +1309,15 @@ class PodFlowController extends ChangeNotifier {
     await _refreshSurpriseAfterSettingsChange();
   }
 
+  Future<void> setChartLanguages(List<String> languages) async {
+    final cleaned = <String>[];
+    for (final language in languages) {
+      if (!cleaned.contains(language)) cleaned.add(language);
+    }
+    if (listEquals(cleaned, _settings.chartLanguages)) return;
+    await _updateAndPersist(_settings.copyWith(chartLanguages: cleaned));
+  }
+
   Future<void> setSurprisePodcastCount(int count) async {
     if (count < 1 || count > 50 || count == _settings.surprisePodcastCount) {
       return;
@@ -1311,6 +1335,12 @@ class PodFlowController extends ChangeNotifier {
   Future<void> setFormality(FormalityStyle formality) async {
     if (_settings.formality == formality) return;
     await _updateAndPersist(_settings.copyWith(formality: formality));
+  }
+
+  Future<void> setSaxonDialect(bool enabled) async {
+    if (_settings.language != 'Deutsch') return;
+    if (_settings.saxonDialect == enabled) return;
+    await _updateAndPersist(_settings.copyWith(saxonDialect: enabled));
   }
 
   Future<void> setRegionCode(String regionCode) async {
@@ -1372,17 +1402,26 @@ class PodFlowController extends ChangeNotifier {
   Future<void> completeOnboarding({
     List<String>? surpriseTopics,
     List<String>? surpriseLanguages,
+    String? regionCode,
+    List<String>? chartLanguages,
   }) async {
     if (!_shouldShowOnboarding) return;
     _shouldShowOnboarding = false;
+    final motherLanguage = chartLanguageForUiLanguage(_settings.language);
+    final selectedChartLanguages = <String>{motherLanguage};
+    if (chartLanguages != null) {
+      selectedChartLanguages.addAll(chartLanguages);
+    }
     await _updateAndPersist(
       _settings.copyWith(
         onboardingCompleted: true,
         surpriseTopics: surpriseTopics,
         surpriseLanguages: surpriseLanguages,
+        regionCode: regionCode,
+        chartLanguages: selectedChartLanguages.toList(),
       ),
     );
-    await refreshSurpriseList();
+    Future<void>.microtask(refreshSurpriseList);
   }
 
   Future<void> clearAllUserData() async {
@@ -1417,6 +1456,7 @@ class PodFlowController extends ChangeNotifier {
       _strings = _strings.withConfig(
         language: _settings.language,
         formality: _settings.formality,
+        saxonDialect: _settings.saxonDialect,
       );
       _feeds = const [];
       _episodes = const [];

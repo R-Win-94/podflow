@@ -58,7 +58,7 @@ Die Datenbank gilt nur für den jeweiligen Browser-Origin. Beim Löschen der Web
 
 ## Release-Builds
 
-Das [GitHub-Release v1.0.4](https://github.com/R-Win-94/podflow/releases/tag/v1.0.4) enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android-Releases benötigen noch einen vom Nutzer bereitgestellten Keystore. Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
+Das [GitHub-Release v1.1.0](https://github.com/R-Win-94/podflow/releases/tag/v1.1.0) enthält Installer für Windows x64/ARM64, Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64 sowie signierte Android-APK-/App-Bundle-Artefakte, wenn die Signatur-Secrets im Repository konfiguriert sind. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
 
 ## Roadmap
 
@@ -79,11 +79,12 @@ Das [GitHub-Release v1.0.4](https://github.com/R-Win-94/podflow/releases/tag/v1.
 - [x] Windows-Autoupdate korrigieren: Bei eingeschalteter automatischer Installation darf kein Browser geöffnet werden.
 - [x] Die Option zum automatischen Herunterladen und Installieren ausblenden, wenn die Plattform keine eigenständige automatische Aktualisierung unterstützt.
 
-### Release 4 – Android und echte Charts
+### Release 4 – Android und echte Charts – Veröffentlicht
 
-- Android-Support einschließlich gemeinsamer Erstellung des Projekt-Keystores.
-- Sample-Regionalcharts durch echte Top-100-Podcast-Charts für Land und Sprachraum ersetzen.
-- Kleine Regionen in Einstellungen und Onboarding durch Länder ersetzen. Eigene Regionen eingeben wird abgeschafft, stattdessen können Alle Länder der Welt ausgewählt werden mit einer kleinen Suchmaske, damit es schneller geht.  Hinzufügen der 15 wichtigsten Sprachen zur Auswahl und entsprechende Lokalisierungstexte anlegen, die Sprachauswahl im Onboarding ist die gleiche wie in den Einstellungen.
+- [x] Android-Support einschließlich signierter APK-/App-Bundle-Builds mit dem gemeinsamen Projekt-Keystore.
+- [x] Nationale Top-100-Podcast-Charts für das im Onboarding und in den Einstellungen gewählte Land ergänzen.
+- [x] Internationale Top-100-Podcast-Charts für die im Onboarding und in den Einstellungen gewählten Sprachen ergänzen.
+- [x] Eigene Regionseingaben durch eine durchsuchbare Länderliste und die wichtigsten Podcast-Sprachen ersetzen.
 
 ### Release 5 – Drittanbieter-Konten und YouTube
 

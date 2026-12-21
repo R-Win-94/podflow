@@ -1,8 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:podflow/models/app_settings.dart';
 import 'package:podflow/models/podcast_feed.dart';
+import 'package:podflow/models/country_catalog.dart';
 
 void main() {
+  test('country and international chart language mappings are available', () {
+    expect(podFlowCountryForCode('DE')?.germanName, 'Deutschland');
+    expect(PodFlowSettings.defaultRegionForLanguage('Säggssch'), 'DE');
+    expect(
+      chartCountryCodesForLanguages(
+        const ['Deutsch', 'English(UK)', 'Deutsch'],
+      ),
+      ['DE', 'GB'],
+    );
+    final legacy = PodFlowSettings.fromJson(const {'language': 'Säggssch'});
+    expect(legacy.language, 'Deutsch');
+    expect(legacy.saxonDialect, isTrue);
+  });
   test('playback speed is stored and old settings default to normal speed', () {
     final settings = const PodFlowSettings(playbackSpeed: 1.5);
     final restored = PodFlowSettings.fromJson(settings.toJson());
@@ -19,6 +33,7 @@ void main() {
     expect(defaults.surpriseTopics, isEmpty);
     expect(defaults.surpriseLanguages, isEmpty);
     expect(defaults.surprisePodcastCount, 3);
+    expect(defaults.chartLanguages, isEmpty);
 
     final settings = PodFlowSettings.fromJson({
       ...defaults.toJson(),
@@ -27,6 +42,7 @@ void main() {
       'surpriseTopics': ['History', ' history ', 'Science'],
       'surpriseLanguages': ['English(UK)', 'Francais'],
       'surprisePodcastCount': 7,
+      'chartLanguages': ['Deutsch', 'English(UK)', 'Deutsch'],
       'onboardingCompleted': true,
     });
 
@@ -34,6 +50,7 @@ void main() {
     expect(settings.surpriseTopics, ['History', 'Science']);
     expect(settings.surpriseLanguages, ['Francais']);
     expect(settings.surprisePodcastCount, 7);
+    expect(settings.chartLanguages, ['Deutsch', 'English(UK)']);
     expect(settings.onboardingCompleted, isTrue);
     expect(
       PodFlowSettings.fromJson(settings.toJson()).surprisePodcastCount,

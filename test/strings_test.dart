@@ -10,7 +10,6 @@ void main() {
     final csv = await rootBundle.loadString('assets/l10n/translations.csv');
     final expectedQueues = {
       'Deutsch': 'Warteschlange (3)',
-      'Säggssch': 'Warteschlange (3)',
       'English(UK)': 'Queue (3)',
       'Francais': "File d'attente (3)",
     };
@@ -30,6 +29,17 @@ void main() {
         entry.value,
       );
     }
+
+    final saxon = PodFlowStrings.fromCsv(
+      csv,
+      language: 'Deutsch',
+      formality: FormalityStyle.personalDu,
+      saxonDialect: true,
+    );
+    expect(
+      saxon.availableLanguages,
+      isNot(contains('Säggssch')),
+    );
 
     final french = PodFlowStrings.fromCsv(
       csv,

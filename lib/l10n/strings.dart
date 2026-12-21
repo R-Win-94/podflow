@@ -3,6 +3,7 @@ import '../models/app_settings.dart';
 
 class PodFlowStrings {
   final String language;
+  final bool saxonDialect;
   final FormalityStyle formality;
   final String delimiter;
   final List<String> availableLanguages;
@@ -10,6 +11,7 @@ class PodFlowStrings {
 
   const PodFlowStrings({
     required this.language,
+    this.saxonDialect = false,
     required this.formality,
     this.delimiter = '|',
     this.availableLanguages = const ['Deutsch'],
@@ -21,6 +23,7 @@ class PodFlowStrings {
   static Future<PodFlowStrings> load({
     required String language,
     required FormalityStyle formality,
+    bool saxonDialect = false,
     String assetPath = 'assets/l10n/translations.csv',
     String? delimiter,
   }) async {
@@ -30,12 +33,14 @@ class PodFlowStrings {
         raw,
         language: language,
         formality: formality,
+        saxonDialect: saxonDialect,
         delimiter: delimiter,
       );
     } catch (_) {
       return PodFlowStrings(
         language: language,
         formality: formality,
+        saxonDialect: saxonDialect,
         delimiter: delimiter ?? '|',
       );
     }
@@ -45,6 +50,7 @@ class PodFlowStrings {
     String csvContent, {
     required String language,
     required FormalityStyle formality,
+    bool saxonDialect = false,
     String? delimiter,
   }) {
     final activeDelimiter = delimiter ?? _detectDelimiter(csvContent);
@@ -53,6 +59,7 @@ class PodFlowStrings {
       return PodFlowStrings(
         language: language,
         formality: formality,
+        saxonDialect: saxonDialect,
         delimiter: activeDelimiter,
       );
     }
@@ -62,13 +69,16 @@ class PodFlowStrings {
       return PodFlowStrings(
         language: language,
         formality: formality,
+        saxonDialect: saxonDialect,
         delimiter: activeDelimiter,
       );
     }
 
     final languages = <String>[];
     for (final header in headers) {
-      if (header.isNotEmpty && !languages.contains(header)) {
+      if (header.isNotEmpty &&
+          header != 'Säggssch' &&
+          !languages.contains(header)) {
         languages.add(header);
       }
     }
@@ -96,6 +106,7 @@ class PodFlowStrings {
     return PodFlowStrings(
       language: language,
       formality: formality,
+      saxonDialect: saxonDialect,
       delimiter: activeDelimiter,
       availableLanguages: languages,
       entriesByGermanKey: table,
@@ -105,10 +116,12 @@ class PodFlowStrings {
   PodFlowStrings withConfig({
     required String language,
     required FormalityStyle formality,
+    bool saxonDialect = false,
   }) {
     return PodFlowStrings(
       language: language,
       formality: formality,
+      saxonDialect: saxonDialect,
       delimiter: delimiter,
       availableLanguages: availableLanguages,
       entriesByGermanKey: _entriesByGermanKey,
@@ -120,7 +133,9 @@ class PodFlowStrings {
     var text = germanKey;
 
     if (row != null) {
-      final chosen = row[language];
+      final chosen = saxonDialect && language == 'Deutsch'
+          ? row['Säggssch']
+          : row[language];
       if (chosen != null && chosen.isNotEmpty) {
         text = chosen;
       } else {

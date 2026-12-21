@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/episode_item.dart';
+import '../models/country_catalog.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/episode_tile.dart';
 import 'discover_screen.dart';
@@ -74,12 +75,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _openDiscover(BuildContext context, {String? initialQuery}) {
+  void _openDiscover(
+    BuildContext context, {
+    String? initialQuery,
+    String? initialChartCountryCode,
+    List<String>? initialChartLanguages,
+  }) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DiscoverScreen(
           controller: widget.controller,
           initialQuery: initialQuery,
+          initialChartCountryCode: initialChartCountryCode,
+          initialChartLanguages: initialChartLanguages,
         ),
       ),
     );
@@ -185,14 +193,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       strings.tr(
                         'Neue Version {version} ist verfügbar.',
                         params: {
-                          'version':
-                              widget.controller.availableUpdate!.version,
+                          'version': widget.controller.availableUpdate!.version,
                         },
                       ),
                     ),
                     trailing: TextButton(
-                      onPressed:
-                          widget.controller.openAvailableUpdate,
+                      onPressed: widget.controller.openAvailableUpdate,
                       child: Text(strings.tr('Neue Version öffnen')),
                     ),
                   ),
@@ -212,14 +218,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    strings.tr('Sortierung'),
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  SegmentedButton<bool>(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final sortButton = SegmentedButton<bool>(
                     segments: [
                       ButtonSegment<bool>(
                         value: true,
@@ -234,8 +235,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelectionChanged: (sel) {
                       setState(() => _localNewestFirst = sel.first);
                     },
-                  ),
-                ],
+                  );
+                  if (constraints.maxWidth < 420) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          strings.tr('Sortierung'),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 8),
+                        sortButton,
+                      ],
+                    );
+                  }
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        strings.tr('Sortierung'),
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      sortButton,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 16),
               if (inProgressList.isNotEmpty) ...[
@@ -401,15 +425,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.trending_up),
-                      title: Text(strings.chartsForRegion(settings.regionCode)),
+                      title: Text(
+                        strings.chartsForRegion(
+                          podFlowCountryForCode(settings.regionCode)
+                                  ?.nameForLanguage(settings.language) ??
+                              settings.regionCode,
+                        ),
+                      ),
                       subtitle: Text(
                         strings.tr('Stimmungsbild der lokalen Podcast-Charts'),
                       ),
                       onTap: () => _openDiscover(
                         context,
-                        initialQuery: settings.regionCode == 'SN'
-                            ? 'Sachsen'
-                            : settings.regionCode,
+                        initialChartCountryCode: settings.regionCode,
                       ),
                     ),
                     const Divider(height: 1),
@@ -419,7 +447,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       subtitle: Text(
                         strings.tr('Internationale Top-Sendungen'),
                       ),
-                      onTap: () => _openDiscover(context, initialQuery: 'Tech'),
+                      onTap: () => _openDiscover(
+                        context,
+                        initialChartLanguages: settings.chartLanguages.isEmpty
+                            ? [settings.language]
+                            : settings.chartLanguages,
+                      ),
                     ),
                     const Divider(height: 1),
                     ListTile(

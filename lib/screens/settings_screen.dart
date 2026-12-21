@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import '../models/app_settings.dart';
+import '../models/country_catalog.dart';
 import '../state/podflow_controller.dart';
 import '../widgets/accent_color_picker.dart';
 import '../widgets/now_playing_bar.dart';
@@ -17,7 +19,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final TextEditingController _customRegionController = TextEditingController();
   final TextEditingController _surpriseTopicController =
       TextEditingController();
   final TextEditingController _surpriseCountController =
@@ -26,28 +27,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _query = '';
   bool _isExporting = false;
   bool _isImporting = false;
-
-  static const List<String> regionPresets = [
-    'SN',
-    'DE',
-    'the UK',
-    'AT',
-    'CH',
-    'FR',
-    'US',
-  ];
-
-  static const List<String> surprisePodcastLanguages = [
-    'Deutsch',
-    'Säggssch',
-    'English(UK)',
-    'Francais',
-    'Español',
-    'Italiano',
-    'Português',
-    'Nederlands',
-    '日本語',
-  ];
 
   @override
   void initState() {
@@ -138,7 +117,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ListTile(
                 leading: const Icon(Icons.save_alt),
-                title: Text(strings.tr('Speichern unter')),
+                title: Text(
+                  strings.tr(
+                    kIsWeb
+                        ? 'Speichern unter'
+                        : defaultTargetPlatform == TargetPlatform.android
+                            ? 'Exportordner auswählen'
+                            : 'Speichern unter',
+                  ),
+                ),
                 onTap: () => Navigator.pop(sheetContext, 'save'),
               ),
             ],
@@ -246,7 +233,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void dispose() {
     widget.controller.removeListener(_syncSurpriseCount);
     _searchController.dispose();
-    _customRegionController.dispose();
     _surpriseTopicController.dispose();
     _surpriseCountController.dispose();
     _surpriseCountFocus.dispose();
@@ -283,7 +269,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'de',
           'uk',
           ...strings.availableLanguages,
-          ...regionPresets,
           settings.regionCode,
           strings.languageLabel,
           strings.formalityLabel,
@@ -439,59 +424,105 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             widget.controller.setFormality(selection.first);
                           },
                         ),
+                        if (settings.language == 'Deutsch') ...[
+                          const SizedBox(height: 18),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(strings.tr('Sächsischer Dialekt')),
+                            subtitle: Text(
+                              strings.tr(
+                                'Nutzt die Säggssch-Texte für die deutsche Oberfläche.',
+                              ),
+                            ),
+                            value: settings.saxonDialect,
+                            onChanged: widget.controller.setSaxonDialect,
+                          ),
+                        ],
                         const SizedBox(height: 18),
                         Text(
                           strings.regionLabel,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 10),
+                        Autocomplete<PodFlowCountry>(
+                          optionsBuilder: (textEditingValue) {
+                            final query = textEditingValue.text.toLowerCase();
+                            return podFlowCountries.where((country) {
+                              final name =
+                                  country.nameForLanguage(settings.language);
+                              return query.isEmpty ||
+                                  name.toLowerCase().contains(query) ||
+                                  country.code.toLowerCase().contains(query);
+                            });
+                          },
+                          displayStringForOption: (country) =>
+                              '${country.nameForLanguage(settings.language)} (${country.code})',
+                          onSelected: (country) {
+                            widget.controller.setRegionCode(country.code);
+                          },
+                          fieldViewBuilder:
+                              (context, controller, focusNode, onSubmitted) {
+                            final selected =
+                                podFlowCountryForCode(settings.regionCode);
+                            if (controller.text.isEmpty && selected != null) {
+                              controller.text =
+                                  '${selected.nameForLanguage(settings.language)} (${selected.code})';
+                            }
+                            return TextField(
+                              controller: controller,
+                              focusNode: focusNode,
+                              decoration: InputDecoration(
+                                labelText: strings.tr('Land suchen'),
+                                border: const OutlineInputBorder(),
+                                suffixIcon: const Icon(Icons.search),
+                              ),
+                              onSubmitted: (_) => onSubmitted(),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          strings.tr('Weitere Sprachen'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
-                          runSpacing: 8,
+                          runSpacing: 4,
                           children: [
-                            ...regionPresets.map((region) {
-                              final selected = settings.regionCode == region;
-                              return ChoiceChip(
-                                label: Text(region),
+                            FilterChip(
+                              label: Text(
+                                '${strings.languageDisplayName(chartLanguageForUiLanguage(settings.language))} (${strings.tr('Muttersprache')})',
+                              ),
+                              selected: true,
+                              onSelected: null,
+                            ),
+                            ...podFlowChartLanguages
+                                .where((language) =>
+                                    language !=
+                                    chartLanguageForUiLanguage(
+                                        settings.language))
+                                .map((language) {
+                              final selected =
+                                  settings.chartLanguages.contains(language);
+                              return FilterChip(
+                                label:
+                                    Text(strings.languageDisplayName(language)),
                                 selected: selected,
-                                onSelected: (_) {
-                                  widget.controller.setRegionCode(region);
+                                onSelected: (enabled) {
+                                  final languages = [
+                                    ...settings.chartLanguages,
+                                  ];
+                                  if (enabled) {
+                                    languages.add(language);
+                                  } else {
+                                    languages.remove(language);
+                                  }
+                                  widget.controller
+                                      .setChartLanguages(languages);
                                 },
                               );
                             }),
-                            if (!regionPresets.contains(settings.regionCode))
-                              ChoiceChip(
-                                label: Text(settings.regionCode),
-                                selected: true,
-                                onSelected: (_) {},
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _customRegionController,
-                                decoration: InputDecoration(
-                                  labelText: strings.tr(
-                                    'Eigene Region (z. B. SN, Erzgebirge)',
-                                  ),
-                                  border: const OutlineInputBorder(),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            FilledButton(
-                              onPressed: () {
-                                final custom =
-                                    _customRegionController.text.trim();
-                                if (custom.isEmpty) return;
-                                widget.controller.setRegionCode(custom);
-                                _customRegionController.clear();
-                              },
-                              child: Text(strings.tr('Setzen')),
-                            ),
                           ],
                         ),
                       ],
@@ -650,40 +681,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 icon: const Icon(Icons.add),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            strings.tr('Weitere Podcast-Sprachen'),
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: surprisePodcastLanguages
-                                .where(
-                                    (language) => language != settings.language)
-                                .map((language) {
-                              final selected =
-                                  settings.surpriseLanguages.contains(language);
-                              return FilterChip(
-                                label:
-                                    Text(strings.languageDisplayName(language)),
-                                selected: selected,
-                                onSelected: (enabled) {
-                                  final languages = [
-                                    ...settings.surpriseLanguages,
-                                  ];
-                                  if (enabled) {
-                                    languages.add(language);
-                                  } else {
-                                    languages.remove(language);
-                                  }
-                                  widget.controller
-                                      .setSurpriseLanguages(languages);
-                                },
-                              );
-                            }).toList(),
                           ),
                           const SizedBox(height: 18),
                           TextField(

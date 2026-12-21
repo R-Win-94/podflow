@@ -20,6 +20,13 @@ Beliebt in {region}|Beliebt in {region}|Popular in {region}|Populaires en {regio
 International|International|International|International
 Stimmungsbild der lokalen Podcast-Charts|Stimmungsbild der hiesigen Podcast-Charts|Snapshot of local podcast charts|Aperçu des classements locaux de podcasts
 Internationale Top-Sendungen|Internationale Top-Sendungen|International top shows|Meilleurs podcasts internationaux
+Land für nationale Charts|Land für nationale Charts|Country for national charts|Pays pour les classements nationaux
+Land suchen|Land suchen|Search country|Rechercher un pays
+Sprachen für internationale Charts|Sprachen für internationale Charts|Languages for international charts|Langues pour les classements internationaux
+Muttersprache|Muttersprache|Native language|Langue maternelle
+Weitere Sprachen|Weitere Sprachen|More languages|Autres langues
+Sächsischer Dialekt|Sächsischer Dialekt|Saxon dialect|Dialecte saxon
+Nutzt die Säggssch-Texte für die deutsche Oberfläche.|Nutzt die Säggssch-Texte für die deutsche Oberfläche.|Uses the Saxon dialect for the German interface.|Utilise les textes saxons pour l'interface allemande.
 Per Suche oder RSS-URL Podcasts finden.|Per Suche oder RSS-URL Podcasts finden.|Find podcasts using search or an RSS feed URL.|Trouver des podcasts par recherche ou avec une URL de flux RSS.
 Podcast suchen (Titel, Thema, Stichwort)...|Podcast suchn (Titel, Thema, Stichwort)...|Search podcasts (title, topic, keyword)...|Rechercher un podcast (titre, thème, mot-clé)...
 Suchen|Suchn|Search|Rechercher
@@ -113,6 +120,7 @@ Alle Nutzerdaten wurden gelöscht.|Alle Nutzerdaten wurden gelöscht.|All user d
 Nutzerdaten exportieren|Nutzerdaten exportieren|Export user data|Exporter les données utilisateur
 Teilen|Teilen|Share|Partager
 Speichern unter|Speichern unter|Save As|Enregistrer sous
+Exportordner auswählen|Exportordner auswählen|Choose export folder|Choisir le dossier d'export
 Einstellungen, Abos, Episoden und Offline-Downloads als ZIP speichern.|Einstellungen, Abos, Episoden und Offline-Downloads als ZIP speichern.|Save settings, subscriptions, episodes, and offline downloads as a ZIP file.|Enregistrer les paramètres, abonnements, épisodes et téléchargements hors ligne dans un fichier ZIP.
 Nutzerdaten-Export wurde erstellt.|Nutzerdaten-Export wurde erstellt.|User data export created.|L'export des données utilisateur a été créé.
 Nutzerdaten-Export fehlgeschlagen.|Nutzerdaten-Export fehlgeschlagen.|User data export failed.|Échec de l'export des données utilisateur.

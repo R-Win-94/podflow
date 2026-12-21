@@ -1,6 +1,6 @@
 # PodFlow 1.0.x release
 
-The current native release is **v1.0.4**.
+The current native release is **v1.1.0**.
 
 The GitHub Actions workflow in `.github/workflows/release.yml` builds the available native release artifacts on native runners. It runs tests and static analysis first. Pushing a `v*` tag builds the packages and publishes a GitHub release containing those artifacts. To retry a failed build without moving its version tag, push a `release-vX.Y.Z-retry-N` helper tag; the workflow publishes its artifacts to the matching existing `vX.Y.Z` release tag. `workflow_dispatch` can be used to exercise the Windows/Linux packaging without publishing a release.
 
@@ -16,11 +16,12 @@ The workflow pins Flutter 3.50.1 to match the current project toolchain. Update 
 | Windows ARM64 | Inno Setup installer |
 | Linux x86_64 | AppImage and Flatpak |
 | Linux ARM64 | AppImage and Flatpak |
+| Android | Signed APK split builds and Android App Bundle |
 | Web | Static Flutter app hosted on GitHub Pages |
 
 Flutter no longer supports 32-bit x86 Linux desktop builds. Linux targets are therefore x86_64 and ARM64 only. The Flatpak package uses the GNOME 51 runtime, which users obtain from Flathub. The AppImage bundles the Flutter app but relies on the host's compatible glibc and GTK 3 libraries.
 
-Android release builds are not enabled until the user supplies a release keystore and credentials. Native macOS, iOS, and iPadOS builds are not planned upstream; a community fork with Apple Developer signing access can provide them.
+Android APK/App Bundle builds are enabled when the repository signing secrets listed below are configured. The release workflow skips Android packaging when signing secrets are absent. Native macOS, iOS, and iPadOS builds are not planned upstream; a community fork with Apple Developer signing access can provide them.
 
 The Windows installers are not Authenticode-signed yet and may trigger SmartScreen warnings. The AppImage and Flatpak artifacts are also not cryptographically signed by this workflow.
 

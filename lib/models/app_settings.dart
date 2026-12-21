@@ -13,6 +13,7 @@ enum ListenerProfile {
 
 class PodFlowSettings {
   final String language;
+  final bool saxonDialect;
   final FormalityStyle formality;
   final String regionCode;
   final ListenerProfile listenerProfile;
@@ -26,6 +27,7 @@ class PodFlowSettings {
   final bool surpriseListEnabled;
   final List<String> surpriseTopics;
   final List<String> surpriseLanguages;
+  final List<String> chartLanguages;
   final int surprisePodcastCount;
   final bool onboardingCompleted;
   final bool updateCheckEnabled;
@@ -33,6 +35,7 @@ class PodFlowSettings {
 
   const PodFlowSettings({
     this.language = 'Deutsch',
+    this.saxonDialect = false,
     this.formality = FormalityStyle.personalDu,
     this.regionCode = 'DE',
     this.listenerProfile = ListenerProfile.standard,
@@ -46,6 +49,7 @@ class PodFlowSettings {
     this.surpriseListEnabled = true,
     this.surpriseTopics = const [],
     this.surpriseLanguages = const [],
+    this.chartLanguages = const [],
     this.surprisePodcastCount = 3,
     this.onboardingCompleted = false,
     this.updateCheckEnabled = true,
@@ -53,7 +57,7 @@ class PodFlowSettings {
   });
 
   static String defaultRegionForLanguage(String language) {
-    if (language == 'Säggssch') return 'SN';
+    if (language == 'Säggssch') return 'DE';
     if (language == 'English(UK)') return 'the UK';
     if (language == 'Francais') return 'FR';
     return 'DE';
@@ -69,6 +73,7 @@ class PodFlowSettings {
 
   PodFlowSettings copyWith({
     String? language,
+    bool? saxonDialect,
     FormalityStyle? formality,
     String? regionCode,
     ListenerProfile? listenerProfile,
@@ -83,6 +88,7 @@ class PodFlowSettings {
     bool? surpriseListEnabled,
     List<String>? surpriseTopics,
     List<String>? surpriseLanguages,
+    List<String>? chartLanguages,
     int? surprisePodcastCount,
     bool? onboardingCompleted,
     bool? updateCheckEnabled,
@@ -90,6 +96,7 @@ class PodFlowSettings {
   }) {
     return PodFlowSettings(
       language: language ?? this.language,
+      saxonDialect: saxonDialect ?? this.saxonDialect,
       formality: formality ?? this.formality,
       regionCode: regionCode ?? this.regionCode,
       listenerProfile: listenerProfile ?? this.listenerProfile,
@@ -106,6 +113,7 @@ class PodFlowSettings {
       surpriseListEnabled: surpriseListEnabled ?? this.surpriseListEnabled,
       surpriseTopics: surpriseTopics ?? this.surpriseTopics,
       surpriseLanguages: surpriseLanguages ?? this.surpriseLanguages,
+      chartLanguages: chartLanguages ?? this.chartLanguages,
       surprisePodcastCount: surprisePodcastCount ?? this.surprisePodcastCount,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       updateCheckEnabled: updateCheckEnabled ?? this.updateCheckEnabled,
@@ -116,6 +124,7 @@ class PodFlowSettings {
   Map<String, dynamic> toJson() {
     return {
       'language': language,
+      'saxonDialect': saxonDialect,
       'formality': formality.name,
       'regionCode': regionCode,
       'listenerProfile': listenerProfile.name,
@@ -129,6 +138,7 @@ class PodFlowSettings {
       'surpriseListEnabled': surpriseListEnabled,
       'surpriseTopics': surpriseTopics,
       'surpriseLanguages': surpriseLanguages,
+      'chartLanguages': chartLanguages,
       'surprisePodcastCount': surprisePodcastCount,
       'onboardingCompleted': onboardingCompleted,
       'updateCheckEnabled': updateCheckEnabled,
@@ -159,6 +169,8 @@ class PodFlowSettings {
     }
 
     String parsedLanguage = 'Deutsch';
+    bool parsedSaxonDialect =
+        json['saxonDialect'] is bool ? json['saxonDialect'] as bool : false;
     final rawLang = json['language'] ?? json['speechStyle'];
     if (rawLang is String && rawLang.trim().isNotEmpty) {
       switch (rawLang) {
@@ -172,7 +184,9 @@ class PodFlowSettings {
           break;
         case 'saxony':
         case 'saxonyPreview':
-          parsedLanguage = 'Säggssch';
+        case 'Säggssch':
+          parsedLanguage = 'Deutsch';
+          parsedSaxonDialect = true;
           break;
         default:
           parsedLanguage = rawLang.trim();
@@ -240,6 +254,7 @@ class PodFlowSettings {
 
     return PodFlowSettings(
       language: parsedLanguage,
+      saxonDialect: parsedSaxonDialect,
       formality: parsedFormality,
       regionCode: parsedRegion,
       listenerProfile: ListenerProfile.values.firstWhere(
@@ -264,6 +279,7 @@ class PodFlowSettings {
       surpriseTopics: parseUniqueStrings(json['surpriseTopics']),
       surpriseLanguages: parseUniqueStrings(json['surpriseLanguages'])
         ..remove(parsedLanguage),
+      chartLanguages: parseUniqueStrings(json['chartLanguages']),
       surprisePodcastCount: parsedSurpriseCount,
       onboardingCompleted: json['onboardingCompleted'] is bool
           ? json['onboardingCompleted'] as bool

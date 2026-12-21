@@ -7,11 +7,15 @@ import '../widgets/now_playing_bar.dart';
 class DiscoverScreen extends StatefulWidget {
   final PodFlowController controller;
   final String? initialQuery;
+  final String? initialChartCountryCode;
+  final List<String>? initialChartLanguages;
 
   const DiscoverScreen({
     super.key,
     required this.controller,
     this.initialQuery,
+    this.initialChartCountryCode,
+    this.initialChartLanguages,
   });
 
   @override
@@ -34,6 +38,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   void initState() {
     super.initState();
     _selectedLimit = widget.controller.settings.defaultEpisodeLimit;
+    final chartCountry = widget.initialChartCountryCode?.trim() ?? '';
+    final chartLanguages = widget.initialChartLanguages ?? const [];
+    if (chartCountry.isNotEmpty || chartLanguages.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadCharts(
+          countryCode: chartCountry,
+          languages: chartLanguages,
+        );
+      });
+      return;
+    }
     final startQuery = widget.initialQuery?.trim() ?? '';
     if (startQuery.isNotEmpty) {
       _searchController.text = startQuery;
@@ -111,6 +126,39 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       setState(() {
         _results = hits;
         _isSearching = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _searchError = e.toString();
+        _isSearching = false;
+      });
+    }
+  }
+
+  Future<void> _loadCharts({
+    required String countryCode,
+    required List<String> languages,
+  }) async {
+    setState(() {
+      _isSearching = true;
+      _searchError = null;
+    });
+    try {
+      final hits = countryCode.isNotEmpty
+          ? await _searchService.topPodcastsByCountry(
+              countryCode,
+              limit: 100,
+            )
+          : await _searchService.topPodcastsByLanguages(
+              languages,
+              limit: 100,
+            );
+      if (!mounted) return;
+      setState(() {
+        _results = hits;
+        _isSearching = false;
+        _searchController.text = '';
       });
     } catch (e) {
       if (!mounted) return;

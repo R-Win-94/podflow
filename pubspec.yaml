@@ -2,7 +2,7 @@ name: podflow
 description: "A calm, privacy-focused cross-platform podcast player."
 license: Apache-2.0
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.1.0+6
 
 environment:
   sdk: ^3.6.0

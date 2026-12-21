@@ -39,7 +39,7 @@ When refreshed, the Surprise List finds random podcasts matching the selected to
 
 ## Release builds
 
-The [v1.0.4 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.0.4) includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android release signing awaits a user-provided keystore. Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
+The [v1.1.0 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.1.0) includes Windows x64/ARM64 installers, Linux x86_64/ARM64 AppImage and Flatpak packages, and signed Android APK/App Bundle artifacts when the repository signing secrets are configured. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
 
 ## Getting started
 
@@ -80,11 +80,12 @@ The database is scoped to the browser origin. Clearing that origin's site data r
 - [x] Fix Windows automatic download and installation so it does not open the browser when automatic installation is enabled.
 - [x] Hide the automatic download and installation option when the current platform does not support standalone in-app updates.
 
-### Release 4 – Android and chart data
+### Release 4 – Android and chart data – Released
 
-- Android support, including a shared project keystore.
-- Replace sample regional charts with live Top-100 podcast charts for the user's country and language area.
-- Replace small regions in settings and onboarding with countries. Remove free-text regions and add a searchable world-country list for fast selection, plus the 15 most important languages and matching localized onboarding/settings choices.
+- [x] Android support, including signed APK/App Bundle builds from the shared project keystore.
+- [x] Add live national Top-100 podcast charts for the country selected in onboarding and settings.
+- [x] Add international Top-100 podcast charts across the languages selected in onboarding and settings.
+- [x] Replace free-text regions with a searchable country list and add the most important podcast languages.
 
 ### Release 5 – Account and YouTube integration
 
