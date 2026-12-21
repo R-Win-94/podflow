@@ -29,13 +29,17 @@ class UserDataExportService {
       final feeds = <PodcastFeed>[];
       if (decoded['feeds'] is List) {
         for (final item in decoded['feeds'] as List) {
-          if (item is Map) feeds.add(PodcastFeed.fromMap(Map<String, Object?>.from(item)));
+          if (item is Map) {
+            feeds.add(PodcastFeed.fromMap(Map<String, Object?>.from(item)));
+          }
         }
       }
       final episodes = <EpisodeItem>[];
       if (decoded['episodes'] is List) {
         for (final item in decoded['episodes'] as List) {
-          if (item is Map) episodes.add(EpisodeItem.fromMap(Map<String, Object?>.from(item)));
+          if (item is Map) {
+            episodes.add(EpisodeItem.fromMap(Map<String, Object?>.from(item)));
+          }
         }
       }
 
@@ -115,6 +119,9 @@ class UserDataExportService {
 
   Future<String?> save(Uint8List bytes, String fileName) =>
       saveExportArchive(bytes, fileName);
+
+  Future<String?> share(Uint8List bytes, String fileName) =>
+      shareExportArchive(bytes, fileName);
 
   String _safeFileName(String value) {
     final sanitized = value.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');

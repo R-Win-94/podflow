@@ -8,6 +8,20 @@ import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
 
 Future<String?> saveExportArchive(Uint8List bytes, String fileName) async {
+  final path = await FilePicker.platform.saveFile(
+    dialogTitle: 'Speichern unter',
+    fileName: fileName,
+    type: FileType.custom,
+    allowedExtensions: const ['zip'],
+    bytes: bytes,
+  );
+  if (path == null) return null;
+  final file = File(path);
+  await file.writeAsBytes(bytes, flush: true);
+  return file.path;
+}
+
+Future<String?> shareExportArchive(Uint8List bytes, String fileName) async {
   final directory = await getTemporaryDirectory();
   final file = File('${directory.path}${Platform.pathSeparator}$fileName');
   await file.writeAsBytes(bytes, flush: true);

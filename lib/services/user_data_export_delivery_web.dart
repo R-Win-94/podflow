@@ -20,6 +20,9 @@ Future<String?> saveExportArchive(Uint8List bytes, String fileName) async {
   return fileName;
 }
 
+Future<String?> shareExportArchive(Uint8List bytes, String fileName) async =>
+    saveExportArchive(bytes, fileName);
+
 Future<Uint8List?> readExportDownload(String path) async => null;
 
 Future<Uint8List?> pickExportArchive() async {

@@ -21,9 +21,9 @@ Future<PodFlowUpdateInfo?> checkForPodFlowUpdate(String currentVersion) async {
   final uri = Uri.parse(
     'https://api.github.com/repos/R-Win-94/podflow/releases/latest',
   );
-  final response = await http
-      .get(uri, headers: const {'Accept': 'application/vnd.github+json'})
-      .timeout(const Duration(seconds: 20));
+  final response = await http.get(uri, headers: const {
+    'Accept': 'application/vnd.github+json'
+  }).timeout(const Duration(seconds: 20));
   if (response.statusCode < 200 || response.statusCode >= 300) return null;
 
   final decoded = jsonDecode(response.body);
@@ -32,8 +32,8 @@ Future<PodFlowUpdateInfo?> checkForPodFlowUpdate(String currentVersion) async {
   final version = tag.startsWith('v') ? tag.substring(1) : tag;
   if (version.isEmpty || !_isNewerVersion(version, currentVersion)) return null;
 
-  final releaseUrl =
-      (decoded['html_url'] as String?) ?? 'https://github.com/R-Win-94/podflow/releases';
+  final releaseUrl = (decoded['html_url'] as String?) ??
+      'https://github.com/R-Win-94/podflow/releases';
   String? assetUrl;
   final assets = decoded['assets'];
   if (assets is List) {
@@ -43,15 +43,19 @@ Future<PodFlowUpdateInfo?> checkForPodFlowUpdate(String currentVersion) async {
       final downloadUrl = item['browser_download_url'] as String?;
       if (downloadUrl == null) continue;
       if (Platform.isWindows && name.endsWith('.exe')) {
-        final arch = Platform.version.toLowerCase().contains('arm64')
+        final processArch = (Platform.environment['PROCESSOR_ARCHITEW6432'] ??
+                Platform.environment['PROCESSOR_ARCHITECTURE'] ??
+                '')
+            .toLowerCase();
+        final dartArch = Platform.version.toLowerCase();
+        final arch = processArch.contains('arm64') || dartArch.contains('arm64')
             ? 'arm64'
             : 'x64';
         if (name.contains(arch)) {
           assetUrl = downloadUrl;
           break;
         }
-      } else if (Platform.isLinux &&
-          name.endsWith('.appimage')) {
+      } else if (Platform.isLinux && name.endsWith('.appimage')) {
         assetUrl = downloadUrl;
         break;
       }
@@ -76,9 +80,8 @@ Future<String?> downloadAndPreparePodFlowUpdate(
 ) async {
   final assetUrl = update.assetUrl;
   if (assetUrl == null) return null;
-  final response = await http
-      .get(Uri.parse(assetUrl))
-      .timeout(const Duration(minutes: 10));
+  final response =
+      await http.get(Uri.parse(assetUrl)).timeout(const Duration(minutes: 10));
   if (response.statusCode < 200 || response.statusCode >= 300) return null;
 
   final temp = await getTemporaryDirectory();
@@ -94,7 +97,7 @@ Future<void> executePodFlowUpdater(String path) async {
   if (Platform.isWindows) {
     await Process.start(
       path,
-      const ['/VERYSILENT', '/NORESTART'],
+      const ['/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES'],
       mode: ProcessStartMode.detached,
     );
   } else if (Platform.isLinux) {

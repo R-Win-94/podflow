@@ -58,7 +58,7 @@ Die Datenbank gilt nur für den jeweiligen Browser-Origin. Beim Löschen der Web
 
 ## Release-Builds
 
-Das [GitHub-Release v1.0.3](https://github.com/R-Win-94/podflow/releases/tag/v1.0.3) enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android-Releases benötigen noch einen vom Nutzer bereitgestellten Keystore. Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
+Das [GitHub-Release v1.0.4](https://github.com/R-Win-94/podflow/releases/tag/v1.0.4) enthält Installer für Windows x64/ARM64 sowie Linux-AppImage- und Flatpak-Pakete für x86_64/ARM64. Der GitHub-Pages-Workflow baut die Web-App aus `main` unter [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android-Releases benötigen noch einen vom Nutzer bereitgestellten Keystore. Native Apple-Builds sind upstream nicht geplant; ein Community-Fork mit Apple-Developer-Signierung kann sie ergänzen. Details stehen in der [Release-Anleitung](docs/release.md).
 
 ## Roadmap
 
@@ -72,37 +72,37 @@ Das [GitHub-Release v1.0.3](https://github.com/R-Win-94/podflow/releases/tag/v1.
 - [x] Sicherung, Export, Import, Teilen und Update-Suche ergänzen.
 - [x] Windows- und Linux-Pakete für die 1.0.x-Reihe veröffentlichen.
 
-### Nächstes Release – Export- und Update-Korrekturen
+### Release 3 – Export- und Update-Korrekturen – Veröffentlicht
 
-- Beim Nutzerdaten-Export zwischen **Teilen** und **Speichern unter** wählen können.
-- Beim Programmstart automatisch nach Updates suchen.
-- Windows-Autoupdate korrigieren: Bei eingeschalteter automatischer Installation darf kein Browser geöffnet werden.
-- Die Option zum automatischen Herunterladen und Installieren ausblenden, wenn die Plattform keine eigenständige automatische Aktualisierung unterstützt.
+- [x] Beim Nutzerdaten-Export zwischen **Teilen** und **Speichern unter** wählen können.
+- [x] Beim Programmstart automatisch nach Updates suchen.
+- [x] Windows-Autoupdate korrigieren: Bei eingeschalteter automatischer Installation darf kein Browser geöffnet werden.
+- [x] Die Option zum automatischen Herunterladen und Installieren ausblenden, wenn die Plattform keine eigenständige automatische Aktualisierung unterstützt.
 
-### Release 3 – Android und echte Charts
+### Release 4 – Android und echte Charts
 
 - Android-Support einschließlich gemeinsamer Erstellung des Projekt-Keystores.
 - Sample-Regionalcharts durch echte Top-100-Podcast-Charts für Land und Sprachraum ersetzen.
 - Kleine Regionen in Einstellungen und Onboarding durch Länder ersetzen. Eigene Regionen eingeben wird abgeschafft, stattdessen können Alle Länder der Welt ausgewählt werden mit einer kleinen Suchmaske, damit es schneller geht.  Hinzufügen der 15 wichtigsten Sprachen zur Auswahl und entsprechende Lokalisierungstexte anlegen, die Sprachauswahl im Onboarding ist die gleiche wie in den Einstellungen.
 
-### Release 4 – Drittanbieter-Konten und YouTube
+### Release 5 – Drittanbieter-Konten und YouTube
 
 - Optionale Datenspeicherung in Drittanbieter-Konten, beginnend mit Google.
 - YouTube-Kanäle und Folgen importieren – mit und ohne YouTube-Anmeldung.
 - Bei Anmeldung abonnierte YouTube-Kanäle einzeln als Podcasts auswählbar machen; ohne Videoplayer.
 
-### Release 5 – Informationen und Hilfe
+### Release 6 – Informationen und Hilfe
 
 - In-App-„About“-Seite mit Repository-Links, Mitwirkenden sowie PodFlow- und Open-Source-Lizenzen.
 - „Hilfe“-Button im Hauptmenü zum GitHub-Wiki.
 - Das Wiki bei neuen Funktionen automatisch ergänzen und pflegen.
 
-### Release 6 – Private Synchronisation
+### Release 7 – Private Synchronisation
 
 - Sichere Peer-to-Peer-Synchronisation über alle Plattformen.
 - Onboarding und Einstellungen für P2P-Einrichtung und Datenschutz steuern.
 
-### Release 7 – Personalisierung und Update-Erlebnis
+### Release 8 – Personalisierung und Update-Erlebnis
 
 - „Update-Party“ für künftige Releases mit einfacher Übersicht aller Neuerungen.
 - Eigene Akzentfarbe in Onboarding und Einstellungen ergänzen.

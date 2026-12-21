@@ -1,6 +1,6 @@
 # PodFlow 1.0.x release
 
-The current native release is **v1.0.3**.
+The current native release is **v1.0.4**.
 
 The GitHub Actions workflow in `.github/workflows/release.yml` builds the available native release artifacts on native runners. It runs tests and static analysis first. Pushing a `v*` tag builds the packages and publishes a GitHub release containing those artifacts. To retry a failed build without moving its version tag, push a `release-vX.Y.Z-retry-N` helper tag; the workflow publishes its artifacts to the matching existing `vX.Y.Z` release tag. `workflow_dispatch` can be used to exercise the Windows/Linux packaging without publishing a release.
 

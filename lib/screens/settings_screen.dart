@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import '../models/app_settings.dart';
 import '../state/podflow_controller.dart';
@@ -123,7 +124,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isExporting = true);
     final strings = widget.controller.strings;
     try {
-      await widget.controller.exportUserData();
+      final action = await showModalBottomSheet<String>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!kIsWeb)
+                ListTile(
+                  leading: const Icon(Icons.share),
+                  title: Text(strings.tr('Teilen')),
+                  onTap: () => Navigator.pop(sheetContext, 'share'),
+                ),
+              ListTile(
+                leading: const Icon(Icons.save_alt),
+                title: Text(strings.tr('Speichern unter')),
+                onTap: () => Navigator.pop(sheetContext, 'save'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (action == null) return;
+      if (action == 'share') {
+        await widget.controller.shareUserData();
+      } else {
+        await widget.controller.saveUserData();
+      }
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -710,26 +737,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           title: Text(
                             strings.tr('Automatisch nach Updates suchen'),
                           ),
-                          onChanged:
-                              widget.controller.setUpdateCheckEnabled,
+                          onChanged: widget.controller.setUpdateCheckEnabled,
                         ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: settings.updateAutoInstall,
-                          title: Text(
-                            strings.tr(
-                              'Updates automatisch herunterladen und installieren',
+                        if (widget.controller.updateAutoInstallSupported)
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: settings.updateAutoInstall,
+                            title: Text(
+                              strings.tr(
+                                'Updates automatisch herunterladen und installieren',
+                              ),
                             ),
-                          ),
-                          subtitle: Text(
-                            strings.tr(
-                              'Sonst wirst du nur über die verfügbare neue Version benachrichtigt.',
+                            subtitle: Text(
+                              strings.tr(
+                                'Sonst wirst du nur über die verfügbare neue Version benachrichtigt.',
+                              ),
                             ),
+                            onChanged: settings.updateCheckEnabled
+                                ? widget.controller.setUpdateAutoInstall
+                                : null,
                           ),
-                          onChanged: settings.updateCheckEnabled
-                              ? widget.controller.setUpdateAutoInstall
-                              : null,
-                        ),
                         const SizedBox(height: 8),
                         FilledButton.icon(
                           onPressed: () async {
@@ -737,8 +764,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               showNoUpdate: true,
                             );
                             if (!context.mounted) return;
-                            final update =
-                                widget.controller.availableUpdate;
+                            final update = widget.controller.availableUpdate;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -761,8 +787,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: OutlinedButton.icon(
-                              onPressed:
-                                  widget.controller.openAvailableUpdate,
+                              onPressed: widget.controller.openAvailableUpdate,
                               icon: const Icon(Icons.open_in_new),
                               label: Text(
                                 strings.tr('Neue Version öffnen'),
@@ -803,9 +828,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         'Einstellungen, Abos, Episoden und Offline-Downloads als ZIP speichern.',
                       ),
                     ),
-                    onTap: _isExporting
-                        ? null
-                        : () => _exportUserData(context),
+                    onTap: _isExporting ? null : () => _exportUserData(context),
                   ),
                   ListTile(
                     leading: _isImporting
@@ -823,9 +846,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         'Nutzerdaten aus einer zuvor erstellten ZIP-Datei importieren.',
                       ),
                     ),
-                    onTap: _isImporting
-                        ? null
-                        : () => _importUserData(context),
+                    onTap: _isImporting ? null : () => _importUserData(context),
                   ),
                   ListTile(
                     leading: Icon(

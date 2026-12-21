@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
@@ -102,17 +103,34 @@ class PodFlowController extends ChangeNotifier {
   double? downloadProgressFor(String episodeId) => _downloadProgress[episodeId];
 
   Future<String?> exportUserData() async {
-    final service = const UserDataExportService();
-    final zip = await service.createZip(
-      settings: _settings,
-      feeds: _feeds,
-      episodes: _episodes,
-    );
-    final timestamp = DateTime.now().toIso8601String()
-        .replaceAll(':', '-')
-        .split('.')
-        .first;
-    return service.save(zip, 'podflow-nutzerdaten-$timestamp.zip');
+    final zip = await _createUserDataArchive();
+    final fileName = _userDataExportFileName();
+    return const UserDataExportService().save(zip, fileName);
+  }
+
+  Future<String?> shareUserData() async {
+    final zip = await _createUserDataArchive();
+    final fileName = _userDataExportFileName();
+    return const UserDataExportService().share(zip, fileName);
+  }
+
+  Future<String?> saveUserData() async {
+    final zip = await _createUserDataArchive();
+    final fileName = _userDataExportFileName();
+    return const UserDataExportService().save(zip, fileName);
+  }
+
+  Future<Uint8List> _createUserDataArchive() =>
+      const UserDataExportService().createZip(
+        settings: _settings,
+        feeds: _feeds,
+        episodes: _episodes,
+      );
+
+  String _userDataExportFileName() {
+    final timestamp =
+        DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+    return 'podflow-nutzerdaten-$timestamp.zip';
   }
 
   bool get updateSearchSupported =>
@@ -120,6 +138,11 @@ class PodFlowController extends ChangeNotifier {
       (defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux ||
           defaultTargetPlatform == TargetPlatform.android);
+
+  bool get updateAutoInstallSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux);
 
   void _scheduleUpdateCheck() {
     _updateCheckTimer?.cancel();
@@ -175,7 +198,8 @@ class PodFlowController extends ChangeNotifier {
   }
 
   bool get hasExistingUserData =>
-      _feeds.isNotEmpty || _episodes.isNotEmpty ||
+      _feeds.isNotEmpty ||
+      _episodes.isNotEmpty ||
       _settings.onboardingCompleted;
 
   Future<UserDataImport?> pickUserDataImport() async {
@@ -190,8 +214,7 @@ class PodFlowController extends ChangeNotifier {
     UserDataImportMode mode,
   ) async {
     const service = UserDataExportService();
-    final restoredDownloads =
-        await service.restoreDownloads(import);
+    final restoredDownloads = await service.restoreDownloads(import);
     var episodes = import.episodes.map((episode) {
       final restoredPath = restoredDownloads[episode.id];
       return restoredPath == null

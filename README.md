@@ -39,7 +39,7 @@ When refreshed, the Surprise List finds random podcasts matching the selected to
 
 ## Release builds
 
-The [v1.0.3 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.0.3) includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android release signing awaits a user-provided keystore. Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
+The [v1.0.4 GitHub release](https://github.com/R-Win-94/podflow/releases/tag/v1.0.4) includes Windows x64/ARM64 installers and Linux x86_64/ARM64 AppImage and Flatpak packages. The GitHub Pages workflow builds the web app from `main` at [R-Win-94.github.io/podflow](https://r-win-94.github.io/podflow/). Android release signing awaits a user-provided keystore. Native Apple builds are not planned upstream; a community fork with Apple Developer signing access can add them. See [docs/release.md](docs/release.md) for details.
 
 ## Getting started
 
@@ -73,37 +73,37 @@ The database is scoped to the browser origin. Clearing that origin's site data r
 - [x] Add backup, export, import, sharing, and update discovery.
 - [x] Publish Windows and Linux packages for the 1.0.x release line.
 
-### Next release – Export and update fixes
+### Release 3 – Export and update fixes – Released
 
-- Offer both **Share** and **Save As** when exporting user data.
-- Check for updates at application startup.
-- Fix Windows automatic download and installation so it does not open the browser when automatic installation is enabled.
-- Hide the automatic download and installation option when the current platform does not support standalone in-app updates.
+- [x] Offer both **Share** and **Save As** when exporting user data.
+- [x] Check for updates at application startup.
+- [x] Fix Windows automatic download and installation so it does not open the browser when automatic installation is enabled.
+- [x] Hide the automatic download and installation option when the current platform does not support standalone in-app updates.
 
-### Release 3 – Android and chart data
+### Release 4 – Android and chart data
 
 - Android support, including a shared project keystore.
 - Replace sample regional charts with live Top-100 podcast charts for the user's country and language area.
 - Replace small regions in settings and onboarding with countries. Remove free-text regions and add a searchable world-country list for fast selection, plus the 15 most important languages and matching localized onboarding/settings choices.
 
-### Release 4 – Account and YouTube integration
+### Release 5 – Account and YouTube integration
 
 - Optional third-party account storage, starting with Google.
 - Import YouTube channels and episodes, with or without YouTube sign-in.
 - Let signed-in users select subscribed channels to hear as podcasts, without a video player.
 
-### Release 5 – Information and discovery
+### Release 6 – Information and discovery
 
 - Add an in-app About page with repository links, contributors, and PodFlow/open-source licenses.
 - Add a Help button in the main menu linking to a GitHub Wiki.
 - Create and maintain the wiki automatically as features are added.
 
-### Release 6 – Private synchronization
+### Release 7 – Private synchronization
 
 - Secure peer-to-peer synchronization across platforms.
 - Update onboarding and settings for P2P setup and privacy controls.
 
-### Release 7 – Personalization and update experience
+### Release 8 – Personalization and update experience
 
 - Add an Update Party for future releases with a simple overview of new features.
 - Add user-selected custom accent colours in onboarding and settings.
